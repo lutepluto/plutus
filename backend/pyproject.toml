@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "plutus"
+version = "0.1.0"
+description = "Personal Trading Data Platform"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+    "sqlmodel>=0.0.22",
+    "pdfplumber>=0.11.4",
+    "pypdfium2>=4.30.0",
+    "pillow>=10.4.0",
+    "pandas>=2.2.2",
+    "akshare>=1.14.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+plutus = "plutus.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["plutus"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "network: marks tests as requiring network access (deselect with '-m \"not network\"')",
+]
