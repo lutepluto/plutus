@@ -5,7 +5,9 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+import pytest
 
+from plutus.config import REPO_ROOT
 from plutus.main import app
 from plutus.models import CashFlowKind
 from plutus.parsers.base import ParsedCashFlow, ParsedHolding, ParsedStatement
@@ -171,3 +173,74 @@ def test_full_milestone1_api_flow(tmp_path: Path, monkeypatch) -> None:
 
         ledger_after = client.get("/api/ledger").json()
         assert ledger_after["total"] == 2
+
+
+BILLS_DIR = REPO_ROOT / "bills"
+HAS_BILLS = (
+    (BILLS_DIR / "liu_bill_2025.pdf").is_file()
+    and (BILLS_DIR / "liu_bill_2026.pdf").is_file()
+    and (BILLS_DIR / "shu_bill_2026.pdf").is_file()
+)
+
+
+@pytest.mark.skipif(not HAS_BILLS, reason="Private broker PDFs in bills/ not present")
+def test_real_pdfs_http_upload_commit_browse_and_spa(tmp_path: Path, monkeypatch) -> None:
+    data_dir = tmp_path / "e2e_data"
+    repo_ocr = REPO_ROOT / "data" / "ocr_cache"
+    if repo_ocr.exists():
+        (data_dir / "ocr_cache").mkdir(parents=True, exist_ok=True)
+        for f in repo_ocr.glob("*.json"):
+            (data_dir / "ocr_cache" / f.name).symlink_to(f)
+
+    monkeypatch.setenv("PLUTUS_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("PLUTUS_DB_PATH", str(data_dir / "plutus.db"))
+    monkeypatch.setattr("plutus.db._engine", None)
+    monkeypatch.setattr("plutus.db._engine_url", None)
+
+    with TestClient(app) as client:
+        for fname, exp_rows, exp_holdings in [
+            ("liu_bill_2025.pdf", 1276, 0),
+            ("liu_bill_2026.pdf", 245, 0),
+            ("shu_bill_2026.pdf", 1606, 10),
+        ]:
+            pdf_bytes = (BILLS_DIR / fname).read_bytes()
+            prev = client.post(
+                "/api/imports",
+                files={"file": (fname, pdf_bytes, "application/pdf")},
+            )
+            assert prev.status_code == 200
+            pdata = prev.json()
+            assert pdata["counts"]["errors"] == 0
+            assert pdata["counts"]["new_rows"] == exp_rows
+            assert pdata["counts"]["holdings"] == exp_holdings
+
+            commit = client.post(f"/api/imports/{pdata['token']}/commit")
+            assert commit.status_code == 200
+            assert commit.json()["inserted_rows"] == exp_rows
+
+        # Re-uploading same PDF via HTTP produces 0 new rows
+        re_prev = client.post(
+            "/api/imports",
+            files={"file": ("shu_bill_2026.pdf", (BILLS_DIR / "shu_bill_2026.pdf").read_bytes(), "application/pdf")},
+        ).json()
+        assert re_prev["duplicate_file"] is True
+        assert re_prev["counts"]["new_rows"] == 0
+
+        # Accounts, combined ledger, and Shu holdings snapshot
+        accts = client.get("/api/accounts").json()
+        assert len(accts) == 2
+        liu_acct = next(a for a in accts if a["account_no"] == "541100223207")
+        shu_acct = next(a for a in accts if a["account_no"] == "541070253662")
+        assert liu_acct["cash_flow_count"] == 1276 + 245
+        assert shu_acct["cash_flow_count"] == 1606
+
+        shu_pos = client.get(f"/api/positions?accounts={shu_acct['id']}").json()
+        assert shu_pos["summary"]["holding_count"] == 10
+        assert shu_pos["summary"]["total_market_value"] == "863528.10"
+
+        # SPA route serves built frontend/dist/index.html when present
+        if (REPO_ROOT / "frontend" / "dist" / "index.html").is_file():
+            spa_res = client.get("/ledger")
+            assert spa_res.status_code == 200
+            assert '<div id="root"></div>' in spa_res.text
+
