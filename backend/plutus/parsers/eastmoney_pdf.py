@@ -416,6 +416,6 @@ class EastMoneyPdfParser:
         if "打印日期" in kv:
             m = re.search(r"(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})", kv["打印日期"])
             if m:
-                result["printed_at"] = dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}")
+                result["printed_at"] = dt.datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}+08:00")
 
         return result
