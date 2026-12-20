@@ -371,7 +371,7 @@ Each milestone ends with a working, tested portal and a checkpoint for your revi
 ### Automated Tests (by milestone)
 ```bash
 cd backend && uv run pytest -q
-cd frontend && npm run build && npm run lint
+cd frontend && pnpm run build && pnpm run lint
 ```
 - **M1:**
   - `test_glyphmap.py`: CID↔OCR alignment and majority voting with injected OCR errors.

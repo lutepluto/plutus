@@ -21,6 +21,7 @@ build/
 
 # Node / Frontend
 node_modules/
+.pnpm-store/
 frontend/dist/
 frontend/.vite/
 *.tsbuildinfo

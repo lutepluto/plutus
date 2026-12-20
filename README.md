@@ -12,7 +12,7 @@ Plutus is a local, privacy-first personal portal for importing, storing, validat
 ### Prerequisites
 - macOS (with Xcode Command Line Tools / `swiftc` for offline Apple Vision OCR fallback)
 - [`uv`](https://docs.astral.sh/uv/) (Python package & environment manager)
-- Node.js 20+ and `npm`
+- Node.js 20+ and [`pnpm`](https://pnpm.io/)
 
 ### 1. Setup
 
