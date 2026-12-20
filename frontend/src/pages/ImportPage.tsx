@@ -1,15 +1,6 @@
-import { useRef, useState, type DragEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  FileText,
-  Loader2,
-  RotateCcw,
-  ShieldCheck,
-  UploadCloud,
-  X,
-} from 'lucide-react'
+import { useRef, useState, type DragEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, CheckCircle2, FileText, Loader2, RotateCcw, ShieldCheck, UploadCloud, X } from 'lucide-react';
 import {
   commitImport,
   deleteImportBatch,
@@ -17,68 +8,68 @@ import {
   uploadImportPreview,
   type CommitResult,
   type ImportPreview,
-} from '../api/client'
-import { KpiCard } from '../components/KpiCard'
-import { useAccountScope } from '../state/accountScope'
-import { formatMoney, formatNumber, formatSignedMoney, kindBadgeClass, pnlColorClass } from '../utils/format'
+} from '../api/client';
+import { KpiCard } from '../components/KpiCard';
+import { useAccountScope } from '../state/accountScope';
+import { formatMoney, formatNumber, formatSignedMoney, kindBadgeClass, pnlColorClass } from '../utils/format';
 
-type RowStatusFilter = 'all' | 'new' | 'duplicate' | 'invalid'
+type RowStatusFilter = 'all' | 'new' | 'duplicate' | 'invalid';
 
 export function ImportPage() {
-  const { masked, formatAccountShort } = useAccountScope()
-  const queryClient = useQueryClient()
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const { masked, formatAccountShort } = useAccountScope();
+  const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [dragActive, setDragActive] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number; fileName: string } | null>(null)
-  const [uploadError, setUploadError] = useState<string | null>(null)
-  const [previews, setPreviews] = useState<ImportPreview[]>([])
-  const [activeToken, setActiveToken] = useState<string | null>(null)
-  const [rowFilter, setRowFilter] = useState<RowStatusFilter>('all')
-  const [lastCommits, setLastCommits] = useState<CommitResult[]>([])
-  const [committingToken, setCommittingToken] = useState<string | null>(null)
+  const [dragActive, setDragActive] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number; fileName: string } | null>(
+    null
+  );
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<ImportPreview[]>([]);
+  const [activeToken, setActiveToken] = useState<string | null>(null);
+  const [rowFilter, setRowFilter] = useState<RowStatusFilter>('all');
+  const [lastCommits, setLastCommits] = useState<CommitResult[]>([]);
+  const [committingToken, setCommittingToken] = useState<string | null>(null);
 
   const { data: batches = [], isLoading: isLoadingBatches } = useQuery({
     queryKey: ['imports'],
     queryFn: () => fetchImportBatches(),
-  })
+  });
 
   async function handleFiles(fileList: FileList | File[]) {
-    const pdfs = Array.from(fileList).filter((f) => f.name.toLowerCase().endsWith('.pdf'))
+    const pdfs = Array.from(fileList).filter((f) => f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) {
-      setUploadError('Please drop or select one or more PDF statement files.')
-      return
+      setUploadError('Please drop or select one or more PDF statement files.');
+      return;
     }
-    setUploadError(null)
-    setLastCommits([])
+    setUploadError(null);
+    setLastCommits([]);
 
-    const newPreviews: ImportPreview[] = []
+    const newPreviews: ImportPreview[] = [];
     for (let i = 0; i < pdfs.length; i++) {
-      const f = pdfs[i]
-      setUploadProgress({ current: i + 1, total: pdfs.length, fileName: f.name })
+      const f = pdfs[i];
+      setUploadProgress({ current: i + 1, total: pdfs.length, fileName: f.name });
       try {
-        const prev = await uploadImportPreview(f)
-        newPreviews.push(prev)
+        const prev = await uploadImportPreview(f);
+        newPreviews.push(prev);
       } catch (err) {
-        setUploadError(
-          `Failed to parse ${f.name}: ${err instanceof Error ? err.message : String(err)}`,
-        )
+        setUploadError(`Failed to parse ${f.name}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-    setUploadProgress(null)
+    setUploadProgress(null);
 
     if (newPreviews.length > 0) {
-      setPreviews((existing) => [...newPreviews, ...existing])
-      setActiveToken(newPreviews[0].token)
-      setRowFilter(newPreviews[0].counts.invalid_rows > 0 ? 'invalid' : 'all')
+      setPreviews((existing) => [...newPreviews, ...existing]);
+      setActiveToken(newPreviews[0].token);
+      setRowFilter(newPreviews[0].counts.invalid_rows > 0 ? 'invalid' : 'all');
     }
   }
 
   function onDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault()
-    setDragActive(false)
+    e.preventDefault();
+    setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      void handleFiles(e.dataTransfer.files)
+      void handleFiles(e.dataTransfer.files);
     }
   }
 
@@ -88,53 +79,53 @@ export function ImportPage() {
       queryClient.invalidateQueries({ queryKey: ['imports'] }),
       queryClient.invalidateQueries({ queryKey: ['ledger'] }),
       queryClient.invalidateQueries({ queryKey: ['positions'] }),
-    ])
+    ]);
   }
 
   async function handleCommitSingle(preview: ImportPreview, allowErrors = false) {
-    setCommittingToken(preview.token)
-    setUploadError(null)
+    setCommittingToken(preview.token);
+    setUploadError(null);
     try {
-      const res = await commitImport(preview.token, allowErrors)
-      setLastCommits((prev) => [res, ...prev])
+      const res = await commitImport(preview.token, allowErrors);
+      setLastCommits((prev) => [res, ...prev]);
       setPreviews((prev) => {
-        const next = prev.filter((p) => p.token !== preview.token)
+        const next = prev.filter((p) => p.token !== preview.token);
         if (activeToken === preview.token) {
-          setActiveToken(next[0]?.token ?? null)
+          setActiveToken(next[0]?.token ?? null);
         }
-        return next
-      })
-      await invalidateAll()
+        return next;
+      });
+      await invalidateAll();
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : String(err))
+      setUploadError(err instanceof Error ? err.message : String(err));
     } finally {
-      setCommittingToken(null)
+      setCommittingToken(null);
     }
   }
 
   async function handleCommitAllReady() {
-    const ready = previews.filter((p) => p.counts.errors === 0)
+    const ready = previews.filter((p) => p.counts.errors === 0);
     for (const p of ready) {
-      await handleCommitSingle(p, false)
+      await handleCommitSingle(p, false);
     }
   }
 
   const rollbackMutation = useMutation({
     mutationFn: (batchId: number) => deleteImportBatch(batchId),
     onSuccess: async () => {
-      await invalidateAll()
+      await invalidateAll();
     },
     onError: (err) => {
-      setUploadError(err instanceof Error ? err.message : String(err))
+      setUploadError(err instanceof Error ? err.message : String(err));
     },
-  })
+  });
 
-  const activePreview = previews.find((p) => p.token === activeToken) ?? previews[0] ?? null
+  const activePreview = previews.find((p) => p.token === activeToken) ?? previews[0] ?? null;
   const filteredPreviewRows = activePreview
     ? activePreview.rows.filter((r) => (rowFilter === 'all' ? true : r.status === rowFilter))
-    : []
+    : [];
 
-  const readyPreviewsCount = previews.filter((p) => p.counts.errors === 0).length
+  const readyPreviewsCount = previews.filter((p) => p.counts.errors === 0).length;
 
   return (
     <div className="space-y-8">
@@ -144,7 +135,8 @@ export function ImportPage() {
             Import Broker Statements
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Upload East Money (<code className="text-slate-700 dark:text-slate-300">股票明细对账单</code>) PDFs for hybrid glyph + Vision OCR decoding, validation, and deduplication.
+            Upload East Money (<code className="text-slate-700 dark:text-slate-300">股票明细对账单</code>) PDFs for
+            hybrid glyph + Vision OCR decoding, validation, and deduplication.
           </p>
         </div>
 
@@ -164,8 +156,8 @@ export function ImportPage() {
       {/* Drag and drop zone */}
       <div
         onDragOver={(e) => {
-          e.preventDefault()
-          setDragActive(true)
+          e.preventDefault();
+          setDragActive(true);
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={onDrop}
@@ -184,8 +176,8 @@ export function ImportPage() {
           className="hidden"
           onChange={(e) => {
             if (e.target.files && e.target.files.length > 0) {
-              void handleFiles(e.target.files)
-              e.target.value = ''
+              void handleFiles(e.target.files);
+              e.target.value = '';
             }
           }}
         />
@@ -207,7 +199,8 @@ export function ImportPage() {
               <UploadCloud className="h-6 w-6" />
             </div>
             <div className="text-sm font-medium text-slate-800 dark:text-slate-200">
-              Drag & drop statement PDF(s) here, or <span className="text-sky-600 dark:text-sky-400 underline">browse files</span>
+              Drag & drop statement PDF(s) here, or{' '}
+              <span className="text-sky-600 dark:text-sky-400 underline">browse files</span>
             </div>
             <div className="text-xs text-slate-500">
               Supports single or batch PDF uploads · Private files stay strictly local in SQLite
@@ -262,7 +255,7 @@ export function ImportPage() {
           {previews.length > 1 && (
             <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60 px-4 pt-3 overflow-x-auto">
               {previews.map((p) => {
-                const isSelected = p.token === activePreview.token
+                const isSelected = p.token === activePreview.token;
                 return (
                   <button
                     key={p.token}
@@ -286,7 +279,7 @@ export function ImportPage() {
                       {p.counts.new_rows} new
                     </span>
                   </button>
-                )
+                );
               })}
             </div>
           )}
@@ -308,7 +301,9 @@ export function ImportPage() {
                   </span>
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                  <span>Parser: {activePreview.parser} v{activePreview.parser_version}</span>
+                  <span>
+                    Parser: {activePreview.parser} v{activePreview.parser_version}
+                  </span>
                   {Boolean(activePreview.header['总资产(RMB)']) && (
                     <span>Header Total Assets: ¥{formatMoney(String(activePreview.header['总资产(RMB)']))}</span>
                   )}
@@ -326,10 +321,10 @@ export function ImportPage() {
                   type="button"
                   onClick={() => {
                     setPreviews((prev) => {
-                      const next = prev.filter((p) => p.token !== activePreview.token)
-                      setActiveToken(next[0]?.token ?? null)
-                      return next
-                    })
+                      const next = prev.filter((p) => p.token !== activePreview.token);
+                      setActiveToken(next[0]?.token ?? null);
+                      return next;
+                    });
                   }}
                   className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800 cursor-pointer"
                 >
@@ -338,10 +333,7 @@ export function ImportPage() {
 
                 <button
                   type="button"
-                  disabled={
-                    committingToken === activePreview.token ||
-                    (activePreview.counts.errors > 0)
-                  }
+                  disabled={committingToken === activePreview.token || activePreview.counts.errors > 0}
                   onClick={() => void handleCommitSingle(activePreview, false)}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs sm:text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
@@ -361,7 +353,8 @@ export function ImportPage() {
 
             {activePreview.duplicate_file && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/10 px-4 py-2.5 text-xs dark:text-amber-200">
-                This exact file (matching SHA-256) was already imported in Batch #{activePreview.existing_batch_id}. Committing is idempotent and will insert 0 duplicate rows.
+                This exact file (matching SHA-256) was already imported in Batch #{activePreview.existing_batch_id}.
+                Committing is idempotent and will insert 0 duplicate rows.
               </div>
             )}
 
@@ -378,10 +371,7 @@ export function ImportPage() {
                 value={activePreview.counts.duplicate_rows.toLocaleString()}
                 valueClassName="text-slate-700 dark:text-slate-300"
               />
-              <KpiCard
-                label="Holdings Snapshot"
-                value={activePreview.counts.holdings.toLocaleString()}
-              />
+              <KpiCard label="Holdings Snapshot" value={activePreview.counts.holdings.toLocaleString()} />
               <KpiCard
                 label="Validation Errors"
                 value={activePreview.counts.errors}
@@ -534,9 +524,8 @@ export function ImportPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60">
                     {filteredPreviewRows.slice(0, 500).map((r) => {
-                      const totalFee =
-                        Number(r.fee) + Number(r.stamp_tax) + Number(r.transfer_fee)
-                      const isInvalid = r.status === 'invalid'
+                      const totalFee = Number(r.fee) + Number(r.stamp_tax) + Number(r.transfer_fee);
+                      const isInvalid = r.status === 'invalid';
                       return (
                         <tr
                           key={r.row_index}
@@ -572,7 +561,9 @@ export function ImportPage() {
                             {r.date} <span className="text-slate-400 dark:text-slate-500">#{r.seq}</span>
                           </td>
                           <td className="px-3 py-1.5 whitespace-nowrap">
-                            <span className={`inline-block rounded border px-1.5 py-0.5 text-[11px] ${kindBadgeClass(r.kind)}`}>
+                            <span
+                              className={`inline-block rounded border px-1.5 py-0.5 text-[11px] ${kindBadgeClass(r.kind)}`}
+                            >
                               {r.raw_kind}
                             </span>
                           </td>
@@ -605,13 +596,14 @@ export function ImportPage() {
                             p.{r.page}
                           </td>
                         </tr>
-                      )
+                      );
                     })}
                   </tbody>
                 </table>
                 {filteredPreviewRows.length > 500 && (
                   <div className="bg-slate-50 dark:bg-slate-950/80 px-3 py-2 text-center text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">
-                    Showing first 500 of {filteredPreviewRows.length.toLocaleString()} rows in preview. Commit to browse & export all rows in Ledger.
+                    Showing first 500 of {filteredPreviewRows.length.toLocaleString()} rows in preview. Commit to browse
+                    & export all rows in Ledger.
                   </div>
                 )}
               </div>
@@ -670,9 +662,7 @@ export function ImportPage() {
                     <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                       {b.holding_count}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500">
-                      {b.file_sha256.slice(0, 10)}…
-                    </td>
+                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500">{b.file_sha256.slice(0, 10)}…</td>
                     <td className="px-4 py-2.5 text-right">
                       <button
                         type="button"
@@ -680,10 +670,10 @@ export function ImportPage() {
                         onClick={() => {
                           if (
                             window.confirm(
-                              `Roll back Batch #${b.id} (${b.source_file})? This will remove its ${b.cash_flow_count} cash flows and ${b.holding_count} holding snapshots.`,
+                              `Roll back Batch #${b.id} (${b.source_file})? This will remove its ${b.cash_flow_count} cash flows and ${b.holding_count} holding snapshots.`
                             )
                           ) {
-                            rollbackMutation.mutate(b.id)
+                            rollbackMutation.mutate(b.id);
                           }
                         }}
                         className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 cursor-pointer"
@@ -700,5 +690,5 @@ export function ImportPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

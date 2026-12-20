@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from 'react';
 
 interface KpiCardProps {
-  label: string
-  value: ReactNode
-  subtitle?: ReactNode
-  valueClassName?: string
+  label: string;
+  value: ReactNode;
+  subtitle?: ReactNode;
+  valueClassName?: string;
 }
 
 export function KpiCard({
@@ -21,5 +21,5 @@ export function KpiCard({
       </div>
       {subtitle && <div className="mt-0.5 text-[11px] text-slate-500">{subtitle}</div>}
     </div>
-  )
+  );
 }

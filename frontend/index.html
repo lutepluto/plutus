@@ -9,8 +9,7 @@
         try {
           var saved = localStorage.getItem('plutus.theme');
           var isDark =
-            saved === 'dark' ||
-            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.classList.toggle('dark', isDark);
         } catch (e) {}
       })();

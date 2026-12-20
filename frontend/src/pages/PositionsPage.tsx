@@ -1,29 +1,25 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import {
-  createColumnHelper,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
-import { fetchPositions, type HoldingItem } from '../api/client'
-import { KpiCard } from '../components/KpiCard'
-import { useAccountScope } from '../state/accountScope'
-import { formatMoney, formatNumber, formatSignedMoney, pnlColorClass } from '../utils/format'
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
+import { fetchPositions, type HoldingItem } from '../api/client';
+import { KpiCard } from '../components/KpiCard';
+import { useAccountScope } from '../state/accountScope';
+import { formatMoney, formatNumber, formatSignedMoney, pnlColorClass } from '../utils/format';
 
-const features = tableFeatures({})
-const colHelper = createColumnHelper<typeof features, HoldingItem>()
-const EMPTY_HOLDINGS: HoldingItem[] = []
+const features = tableFeatures({});
+const colHelper = createColumnHelper<typeof features, HoldingItem>();
+const EMPTY_HOLDINGS: HoldingItem[] = [];
 
 export function PositionsPage() {
-  const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope()
-  const [selectedBatchId, setSelectedBatchId] = useState<number | undefined>(undefined)
+  const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope();
+  const [selectedBatchId, setSelectedBatchId] = useState<number | undefined>(undefined);
 
   const { data, isLoading } = useQuery({
     queryKey: ['positions', accountsParam, selectedBatchId],
     queryFn: () => fetchPositions(accountsParam, selectedBatchId),
     enabled: accounts.length > 0,
-  })
+  });
 
   const columns = useMemo(() => {
     return colHelper.columns([
@@ -100,8 +96,8 @@ export function PositionsPage() {
       colHelper.accessor('unrealized_pnl', {
         header: () => <div className="text-right">Snapshot Unrealized P&L</div>,
         cell: (info) => {
-          const item = info.row.original
-          if (item.is_repo) return <div className="text-right text-slate-400 dark:text-slate-500">—</div>
+          const item = info.row.original;
+          if (item.is_repo) return <div className="text-right text-slate-400 dark:text-slate-500">—</div>;
           return (
             <div className={`text-right tabular-nums font-medium ${pnlColorClass(info.getValue())}`}>
               {formatSignedMoney(info.getValue())}{' '}
@@ -110,35 +106,37 @@ export function PositionsPage() {
                 {item.unrealized_pct}%)
               </span>
             </div>
-          )
+          );
         },
       }),
       colHelper.accessor('as_of', {
         header: 'Snapshot Date',
         cell: (info) => (
           <span className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
-            {info.getValue()} <span className="text-slate-400 dark:text-slate-600">(#{info.row.original.batch_id})</span>
+            {info.getValue()}{' '}
+            <span className="text-slate-400 dark:text-slate-600">(#{info.row.original.batch_id})</span>
           </span>
         ),
       }),
-    ])
-  }, [isCombined, formatAccountShort])
+    ]);
+  }, [isCombined, formatAccountShort]);
 
-  const items = data?.items ?? EMPTY_HOLDINGS
-  const batches = data?.batches ?? []
+  const items = data?.items ?? EMPTY_HOLDINGS;
+  const batches = data?.batches ?? [];
 
   const table = useTable({
     features,
     data: items,
     columns,
-  })
+  });
 
   if (accounts.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs dark:shadow-none dark:border-slate-800 dark:bg-slate-900/50 p-12 text-center space-y-3">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">No Holdings Snapshots Yet</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Import statement PDFs to inspect parsed <code className="text-slate-700 dark:text-slate-300">汇总股票资料</code> snapshots.
+          Import statement PDFs to inspect parsed{' '}
+          <code className="text-slate-700 dark:text-slate-300">汇总股票资料</code> snapshots.
         </p>
         <Link
           to="/import"
@@ -147,18 +145,15 @@ export function PositionsPage() {
           Go to Import
         </Link>
       </div>
-    )
+    );
   }
 
-  const activeBatches = batches.filter((b) => data?.active_batch_ids.includes(b.id))
+  const activeBatches = batches.filter((b) => data?.active_batch_ids.includes(b.id));
   const combinedTotalAssets = activeBatches.reduce(
     (acc, b) => acc + (b.total_assets_rmb ? Number(b.total_assets_rmb) : 0),
-    0,
-  )
-  const combinedCash = activeBatches.reduce(
-    (acc, b) => acc + (b.cash_balance_rmb ? Number(b.cash_balance_rmb) : 0),
-    0,
-  )
+    0
+  );
+  const combinedCash = activeBatches.reduce((acc, b) => acc + (b.cash_balance_rmb ? Number(b.cash_balance_rmb) : 0), 0);
 
   return (
     <div className="space-y-6">
@@ -176,9 +171,7 @@ export function PositionsPage() {
           <label className="text-xs text-slate-500 dark:text-slate-400">Snapshot Batch:</label>
           <select
             value={selectedBatchId ?? ''}
-            onChange={(e) =>
-              setSelectedBatchId(e.target.value ? Number(e.target.value) : undefined)
-            }
+            onChange={(e) => setSelectedBatchId(e.target.value ? Number(e.target.value) : undefined)}
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           >
             <option value="">Latest per selected account</option>
@@ -196,11 +189,7 @@ export function PositionsPage() {
         <KpiCard
           label="Positions Count"
           value={data ? data.summary.holding_count : '—'}
-          subtitle={
-            activeBatches.length > 0
-              ? `From ${activeBatches.map((b) => b.source_file).join(', ')}`
-              : undefined
-          }
+          subtitle={activeBatches.length > 0 ? `From ${activeBatches.map((b) => b.source_file).join(', ')}` : undefined}
         />
         <KpiCard
           label="Snapshot Market Value"
@@ -263,5 +252,5 @@ export function PositionsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

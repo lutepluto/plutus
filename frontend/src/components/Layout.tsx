@@ -1,25 +1,25 @@
-import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { Briefcase, FileUp, ListOrdered, TrendingUp } from 'lucide-react'
-import { AccountPicker } from './AccountPicker'
-import { ThemeToggle } from './ThemeToggle'
+import type { ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { Briefcase, FileUp, ListOrdered, TrendingUp } from 'lucide-react';
+import { AccountPicker } from './AccountPicker';
+import { ThemeToggle } from './ThemeToggle';
 
 const NAV_ITEMS = [
   { to: '/import', label: 'Import', icon: FileUp },
   { to: '/ledger', label: 'Ledger', icon: ListOrdered },
   { to: '/positions', label: 'Holdings', icon: Briefcase },
-]
+];
 
 const UPCOMING_ITEMS = [
   { label: 'Trades', milestone: 'M2' },
   { label: 'Costs & Cash', milestone: 'M2' },
   { label: 'Dashboard & K-Line', milestone: 'M3' },
   { label: 'Behavior', milestone: 'M4' },
-]
+];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const location = useLocation()
-  const search = location.search
+  const location = useLocation();
+  const search = location.search;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
@@ -81,9 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6">
-        {children}
-      </main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6">{children}</main>
     </div>
-  )
+  );
 }

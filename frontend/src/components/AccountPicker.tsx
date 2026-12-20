@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Check, ChevronDown, Eye, EyeOff, Pencil, Users, X } from 'lucide-react'
-import { patchAccountLabel, type AccountInfo } from '../api/client'
-import { useAccountScope } from '../state/accountScope'
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Check, ChevronDown, Eye, EyeOff, Pencil, Users, X } from 'lucide-react';
+import { patchAccountLabel, type AccountInfo } from '../api/client';
+import { useAccountScope } from '../state/accountScope';
 
 export function AccountPicker() {
   const {
@@ -14,53 +14,52 @@ export function AccountPicker() {
     selectOnlyAccount,
     selectAllAccounts,
     formatAccountShort,
-  } = useAccountScope()
+  } = useAccountScope();
 
-  const [open, setOpen] = useState(false)
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [draftLabel, setDraftLabel] = useState('')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [draftLabel, setDraftLabel] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
 
   const labelMutation = useMutation({
-    mutationFn: ({ id, label }: { id: number; label: string | null }) =>
-      patchAccountLabel(id, label),
+    mutationFn: ({ id, label }: { id: number; label: string | null }) => patchAccountLabel(id, label),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['accounts'] })
-      void queryClient.invalidateQueries({ queryKey: ['imports'] })
-      void queryClient.invalidateQueries({ queryKey: ['ledger'] })
-      void queryClient.invalidateQueries({ queryKey: ['positions'] })
-      setEditingId(null)
+      void queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      void queryClient.invalidateQueries({ queryKey: ['imports'] });
+      void queryClient.invalidateQueries({ queryKey: ['ledger'] });
+      void queryClient.invalidateQueries({ queryKey: ['positions'] });
+      setEditingId(null);
     },
-  })
+  });
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false)
-        setEditingId(null)
+        setOpen(false);
+        setEditingId(null);
       }
     }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [])
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
 
-  const selectedAccounts = accounts.filter((a) => selectedIds.includes(a.id))
+  const selectedAccounts = accounts.filter((a) => selectedIds.includes(a.id));
 
-  let triggerText = 'No accounts yet'
+  let triggerText = 'No accounts yet';
   if (selectedAccounts.length === 1) {
-    triggerText = formatAccountShort(selectedAccounts[0])
+    triggerText = formatAccountShort(selectedAccounts[0]);
   } else if (selectedAccounts.length > 1) {
-    triggerText = `Combined (${selectedAccounts.length} accounts)`
+    triggerText = `Combined (${selectedAccounts.length} accounts)`;
   }
 
   function startEdit(acct: AccountInfo) {
-    setEditingId(acct.id)
-    setDraftLabel(acct.label ?? '')
+    setEditingId(acct.id);
+    setDraftLabel(acct.label ?? '');
   }
 
   function saveEdit(acctId: number) {
-    labelMutation.mutate({ id: acctId, label: draftLabel.trim() || null })
+    labelMutation.mutate({ id: acctId, label: draftLabel.trim() || null });
   }
 
   return (
@@ -68,7 +67,11 @@ export function AccountPicker() {
       <button
         type="button"
         onClick={() => setMasked(!masked)}
-        title={masked ? 'Privacy masking ON (click to unmask names & account numbers)' : 'Privacy masking OFF (click to mask)'}
+        title={
+          masked
+            ? 'Privacy masking ON (click to unmask names & account numbers)'
+            : 'Privacy masking OFF (click to mask)'
+        }
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 transition-colors cursor-pointer"
       >
         {masked ? (
@@ -110,8 +113,8 @@ export function AccountPicker() {
 
             <div className="space-y-1 max-h-72 overflow-y-auto">
               {accounts.map((acct) => {
-                const checked = selectedIds.includes(acct.id)
-                const isEditing = editingId === acct.id
+                const checked = selectedIds.includes(acct.id);
+                const isEditing = editingId === acct.id;
 
                 return (
                   <div
@@ -131,8 +134,8 @@ export function AccountPicker() {
                           placeholder="Custom label (e.g. Liu)"
                           autoFocus
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter') saveEdit(acct.id)
-                            if (e.key === 'Escape') setEditingId(null)
+                            if (e.key === 'Enter') saveEdit(acct.id);
+                            if (e.key === 'Escape') setEditingId(null);
                           }}
                           className="flex-1 rounded bg-white border border-slate-300 px-2 py-1 text-xs text-slate-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100 focus:outline-none focus:border-sky-500"
                         />
@@ -170,8 +173,8 @@ export function AccountPicker() {
                           <button
                             type="button"
                             onClick={() => {
-                              selectOnlyAccount(acct.id)
-                              setOpen(false)
+                              selectOnlyAccount(acct.id);
+                              setOpen(false);
                             }}
                             className="text-left min-w-0 flex-1 cursor-pointer"
                           >
@@ -179,7 +182,8 @@ export function AccountPicker() {
                               {formatAccountShort(acct)}
                             </div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                              {acct.cash_flow_count.toLocaleString()} rows · {acct.batch_count} batch{acct.batch_count === 1 ? '' : 'es'}
+                              {acct.cash_flow_count.toLocaleString()} rows · {acct.batch_count} batch
+                              {acct.batch_count === 1 ? '' : 'es'}
                             </div>
                           </button>
                         </div>
@@ -195,7 +199,7 @@ export function AccountPicker() {
                       </div>
                     )}
                   </div>
-                )
+                );
               })}
             </div>
 
@@ -206,5 +210,5 @@ export function AccountPicker() {
         )}
       </div>
     </div>
-  )
+  );
 }

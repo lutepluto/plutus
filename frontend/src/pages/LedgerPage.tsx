@@ -1,22 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import {
-  createColumnHelper,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
-import { ArrowDownUp, ChevronLeft, ChevronRight, Download, RotateCcw, Search } from 'lucide-react'
-import { fetchLedger, getLedgerCsvUrl, type LedgerItem } from '../api/client'
-import { KpiCard } from '../components/KpiCard'
-import { useAccountScope } from '../state/accountScope'
-import {
-  formatMoney,
-  formatNumber,
-  formatSignedMoney,
-  kindBadgeClass,
-  pnlColorClass,
-} from '../utils/format'
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
+import { ArrowDownUp, ChevronLeft, ChevronRight, Download, RotateCcw, Search } from 'lucide-react';
+import { fetchLedger, getLedgerCsvUrl, type LedgerItem } from '../api/client';
+import { KpiCard } from '../components/KpiCard';
+import { useAccountScope } from '../state/accountScope';
+import { formatMoney, formatNumber, formatSignedMoney, kindBadgeClass, pnlColorClass } from '../utils/format';
 
 const KIND_OPTIONS = [
   { value: '', label: 'All Categories' },
@@ -30,24 +20,24 @@ const KIND_OPTIONS = [
   { value: 'BANK_OUT', label: 'BANK_OUT · 证券转银行' },
   { value: 'INTEREST', label: 'INTEREST · 利息归本' },
   { value: 'OTHER', label: 'OTHER · 其他' },
-]
+];
 
-const features = tableFeatures({})
-const colHelper = createColumnHelper<typeof features, LedgerItem>()
-const EMPTY_LEDGER_ITEMS: LedgerItem[] = []
+const features = tableFeatures({});
+const colHelper = createColumnHelper<typeof features, LedgerItem>();
+const EMPTY_LEDGER_ITEMS: LedgerItem[] = [];
 
 export function LedgerPage() {
-  const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope()
+  const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope();
 
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
-  const [kind, setKind] = useState('')
-  const [code, setCode] = useState('')
-  const [q, setQ] = useState('')
-  const [sortBy, setSortBy] = useState<'date' | 'amount' | 'balance' | 'code' | 'kind'>('date')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
-  const [limit, setLimit] = useState(100)
-  const [offset, setOffset] = useState(0)
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [kind, setKind] = useState('');
+  const [code, setCode] = useState('');
+  const [q, setQ] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'amount' | 'balance' | 'code' | 'kind'>('date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [limit, setLimit] = useState(100);
+  const [offset, setOffset] = useState(0);
 
   const filterParams = useMemo(
     () => ({
@@ -62,34 +52,34 @@ export function LedgerPage() {
       limit,
       offset,
     }),
-    [accountsParam, fromDate, toDate, kind, code, q, sortBy, sortDir, limit, offset],
-  )
+    [accountsParam, fromDate, toDate, kind, code, q, sortBy, sortDir, limit, offset]
+  );
 
   const { data, isLoading } = useQuery({
     queryKey: ['ledger', filterParams],
     queryFn: () => fetchLedger(filterParams),
     enabled: accounts.length > 0,
-  })
+  });
 
   function toggleSort(column: 'date' | 'amount' | 'balance' | 'code' | 'kind') {
-    setOffset(0)
+    setOffset(0);
     if (sortBy === column) {
-      setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))
+      setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
     } else {
-      setSortBy(column)
-      setSortDir('desc')
+      setSortBy(column);
+      setSortDir('desc');
     }
   }
 
   function resetFilters() {
-    setFromDate('')
-    setToDate('')
-    setKind('')
-    setCode('')
-    setQ('')
-    setSortBy('date')
-    setSortDir('desc')
-    setOffset(0)
+    setFromDate('');
+    setToDate('');
+    setKind('');
+    setCode('');
+    setQ('');
+    setSortBy('date');
+    setSortDir('desc');
+    setOffset(0);
   }
 
   const columns = useMemo(
@@ -140,7 +130,7 @@ export function LedgerPage() {
           cell: (info) => (
             <span
               className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kindBadgeClass(
-                info.getValue(),
+                info.getValue()
               )}`}
             >
               {info.row.original.raw_kind}
@@ -159,8 +149,8 @@ export function LedgerPage() {
             </button>
           ),
           cell: (info) => {
-            const item = info.row.original
-            if (!item.code) return <span className="text-slate-400 dark:text-slate-600">—</span>
+            const item = info.row.original;
+            if (!item.code) return <span className="text-slate-400 dark:text-slate-600">—</span>;
             return (
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 {item.market && (
@@ -171,7 +161,7 @@ export function LedgerPage() {
                 <span className="font-mono text-slate-800 dark:text-slate-200">{item.code}</span>
                 <span className="text-slate-600 dark:text-slate-300">{item.name}</span>
               </div>
-            )
+            );
           },
         }),
         colHelper.accessor('qty', {
@@ -204,9 +194,7 @@ export function LedgerPage() {
             </div>
           ),
           cell: (info) => (
-            <div
-              className={`text-right tabular-nums font-medium whitespace-nowrap ${pnlColorClass(info.getValue())}`}
-            >
+            <div className={`text-right tabular-nums font-medium whitespace-nowrap ${pnlColorClass(info.getValue())}`}>
               {formatSignedMoney(info.getValue())}
             </div>
           ),
@@ -214,9 +202,9 @@ export function LedgerPage() {
         colHelper.accessor('total_fee', {
           header: () => <div className="text-right">Fees</div>,
           cell: (info) => {
-            const item = info.row.original
-            const tf = Number(info.getValue())
-            if (tf === 0) return <div className="text-right text-slate-400 dark:text-slate-600">—</div>
+            const item = info.row.original;
+            const tf = Number(info.getValue());
+            if (tf === 0) return <div className="text-right text-slate-400 dark:text-slate-600">—</div>;
             return (
               <div
                 title={`Commission: ¥${item.fee} · Stamp Tax: ¥${item.stamp_tax} · Transfer: ¥${item.transfer_fee}`}
@@ -224,7 +212,7 @@ export function LedgerPage() {
               >
                 ¥{formatMoney(tf)}
               </div>
-            )
+            );
           },
         }),
         colHelper.accessor('balance', {
@@ -248,17 +236,17 @@ export function LedgerPage() {
         }),
       ]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isCombined, formatAccountShort, sortBy, sortDir],
-  )
+    [isCombined, formatAccountShort, sortBy, sortDir]
+  );
 
-  const items = data?.items ?? EMPTY_LEDGER_ITEMS
-  const total = data?.total ?? 0
+  const items = data?.items ?? EMPTY_LEDGER_ITEMS;
+  const total = data?.total ?? 0;
 
   const table = useTable({
     features,
     data: items,
     columns,
-  })
+  });
 
   if (accounts.length === 0) {
     return (
@@ -274,11 +262,11 @@ export function LedgerPage() {
           Go to Import
         </Link>
       </div>
-    )
+    );
   }
 
-  const currentPage = Math.floor(offset / limit) + 1
-  const totalPages = Math.max(1, Math.ceil(total / limit))
+  const currentPage = Math.floor(offset / limit) + 1;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="space-y-6">
@@ -288,7 +276,8 @@ export function LedgerPage() {
             Normalized Cash-Flow Ledger
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Source-of-truth <code className="text-slate-700 dark:text-slate-300">资金流水明细</code> rows deduplicated across imports.
+            Source-of-truth <code className="text-slate-700 dark:text-slate-300">资金流水明细</code> rows deduplicated
+            across imports.
           </p>
         </div>
 
@@ -309,8 +298,8 @@ export function LedgerPage() {
             type="date"
             value={fromDate}
             onChange={(e) => {
-              setFromDate(e.target.value)
-              setOffset(0)
+              setFromDate(e.target.value);
+              setOffset(0);
             }}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           />
@@ -322,8 +311,8 @@ export function LedgerPage() {
             type="date"
             value={toDate}
             onChange={(e) => {
-              setToDate(e.target.value)
-              setOffset(0)
+              setToDate(e.target.value);
+              setOffset(0);
             }}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           />
@@ -334,8 +323,8 @@ export function LedgerPage() {
           <select
             value={kind}
             onChange={(e) => {
-              setKind(e.target.value)
-              setOffset(0)
+              setKind(e.target.value);
+              setOffset(0);
             }}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           >
@@ -348,21 +337,25 @@ export function LedgerPage() {
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Security Code / Name</label>
+          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            Security Code / Name
+          </label>
           <input
             type="text"
             value={code}
             placeholder="e.g. 002851 or 麦格米特"
             onChange={(e) => {
-              setCode(e.target.value)
-              setOffset(0)
+              setCode(e.target.value);
+              setOffset(0);
             }}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-600 focus:border-sky-500 focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Keyword Search</label>
+          <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+            Keyword Search
+          </label>
           <div className="relative">
             <Search className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-2" />
             <input
@@ -370,8 +363,8 @@ export function LedgerPage() {
               value={q}
               placeholder="Search raw category, name…"
               onChange={(e) => {
-                setQ(e.target.value)
-                setOffset(0)
+                setQ(e.target.value);
+                setOffset(0);
               }}
               className="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:placeholder:text-slate-600 focus:border-sky-500 focus:outline-none"
             />
@@ -384,8 +377,8 @@ export function LedgerPage() {
             <select
               value={limit}
               onChange={(e) => {
-                setLimit(Number(e.target.value))
-                setOffset(0)
+                setLimit(Number(e.target.value));
+                setOffset(0);
               }}
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
             >
@@ -509,5 +502,5 @@ export function LedgerPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

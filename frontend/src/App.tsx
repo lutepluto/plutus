@@ -1,11 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Layout } from './components/Layout'
-import { ImportPage } from './pages/ImportPage'
-import { LedgerPage } from './pages/LedgerPage'
-import { PositionsPage } from './pages/PositionsPage'
-import { AccountScopeProvider, useAccountScope } from './state/accountScope'
-import { ThemeProvider } from './state/theme'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { ImportPage } from './pages/ImportPage';
+import { LedgerPage } from './pages/LedgerPage';
+import { PositionsPage } from './pages/PositionsPage';
+import { AccountScopeProvider, useAccountScope } from './state/accountScope';
+import { ThemeProvider } from './state/theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,16 +14,16 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
-})
+});
 
 function HomeRedirect() {
-  const { accounts, isLoadingAccounts } = useAccountScope()
-  const location = useLocation()
+  const { accounts, isLoadingAccounts } = useAccountScope();
+  const location = useLocation();
   if (isLoadingAccounts) {
-    return <div className="py-16 text-center text-sm text-slate-500">Loading Plutus…</div>
+    return <div className="py-16 text-center text-sm text-slate-500">Loading Plutus…</div>;
   }
-  const target = accounts.length === 0 ? '/import' : '/ledger'
-  return <Navigate to={`${target}${location.search}`} replace />
+  const target = accounts.length === 0 ? '/import' : '/ledger';
+  return <Navigate to={`${target}${location.search}`} replace />;
 }
 
 export default function App() {
@@ -45,5 +45,5 @@ export default function App() {
         </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>
-  )
+  );
 }

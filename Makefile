@@ -21,7 +21,7 @@ start:
 
 test:
 	cd backend && uv run --no-sync pytest -q
-	cd frontend && pnpm run lint && pnpm run build
+	cd frontend && pnpm run format:check && pnpm run lint && pnpm run build
 
 import:
 	cd backend && uv run --no-sync plutus import $(abspath $(wildcard $(FILES)))
