@@ -33,7 +33,7 @@ export function PositionsPage() {
               id: 'account',
               header: 'Account',
               cell: (info) => (
-                <span className="text-xs text-slate-300 whitespace-nowrap">
+                <span className="text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                   {formatAccountShort(info.row.original)}
                 </span>
               ),
@@ -43,22 +43,22 @@ export function PositionsPage() {
       colHelper.accessor('market', {
         header: 'Market',
         cell: (info) => (
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-xs font-medium text-slate-300">
+          <span className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-xs font-medium text-slate-700 dark:border-transparent dark:bg-slate-800 dark:text-slate-300">
             {info.getValue()}
           </span>
         ),
       }),
       colHelper.accessor('code', {
         header: 'Code',
-        cell: (info) => <span className="font-mono text-slate-100">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-slate-800 dark:text-slate-100">{info.getValue()}</span>,
       }),
       colHelper.accessor('name', {
         header: 'Security Name',
         cell: (info) => (
           <div className="flex items-center gap-2">
-            <span className="font-medium text-slate-100">{info.getValue()}</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">{info.getValue()}</span>
             {info.row.original.is_repo && (
-              <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[10px] text-amber-300">
+              <span className="rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300">
                 REPO
               </span>
             )}
@@ -68,7 +68,7 @@ export function PositionsPage() {
       colHelper.accessor('qty', {
         header: () => <div className="text-right">Quantity</div>,
         cell: (info) => (
-          <div className="text-right tabular-nums text-slate-200">
+          <div className="text-right tabular-nums text-slate-800 dark:text-slate-200">
             {formatNumber(info.getValue())}
           </div>
         ),
@@ -76,7 +76,7 @@ export function PositionsPage() {
       colHelper.accessor('price', {
         header: () => <div className="text-right">Snapshot Price</div>,
         cell: (info) => (
-          <div className="text-right tabular-nums text-slate-300">
+          <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">
             {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue(), 3)}
           </div>
         ),
@@ -84,7 +84,7 @@ export function PositionsPage() {
       colHelper.accessor('cost_price', {
         header: () => <div className="text-right">Cost Price</div>,
         cell: (info) => (
-          <div className="text-right tabular-nums text-slate-300">
+          <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">
             {formatNumber(info.getValue(), 3)}
           </div>
         ),
@@ -92,7 +92,7 @@ export function PositionsPage() {
       colHelper.accessor('market_value', {
         header: () => <div className="text-right">Market Value (RMB)</div>,
         cell: (info) => (
-          <div className="text-right tabular-nums font-medium text-slate-100">
+          <div className="text-right tabular-nums font-medium text-slate-900 dark:text-slate-100">
             ¥{formatMoney(info.getValue())}
           </div>
         ),
@@ -101,7 +101,7 @@ export function PositionsPage() {
         header: () => <div className="text-right">Snapshot Unrealized P&L</div>,
         cell: (info) => {
           const item = info.row.original
-          if (item.is_repo) return <div className="text-right text-slate-500">—</div>
+          if (item.is_repo) return <div className="text-right text-slate-400 dark:text-slate-500">—</div>
           return (
             <div className={`text-right tabular-nums font-medium ${pnlColorClass(info.getValue())}`}>
               {formatSignedMoney(info.getValue())}{' '}
@@ -116,8 +116,8 @@ export function PositionsPage() {
       colHelper.accessor('as_of', {
         header: 'Snapshot Date',
         cell: (info) => (
-          <span className="tabular-nums text-xs text-slate-400">
-            {info.getValue()} <span className="text-slate-600">(#{info.row.original.batch_id})</span>
+          <span className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+            {info.getValue()} <span className="text-slate-400 dark:text-slate-600">(#{info.row.original.batch_id})</span>
           </span>
         ),
       }),
@@ -135,10 +135,10 @@ export function PositionsPage() {
 
   if (accounts.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-12 text-center space-y-3">
-        <h2 className="text-lg font-semibold text-slate-100">No Holdings Snapshots Yet</h2>
-        <p className="text-sm text-slate-400">
-          Import statement PDFs to inspect parsed <code className="text-slate-300">汇总股票资料</code> snapshots.
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs dark:shadow-none dark:border-slate-800 dark:bg-slate-900/50 p-12 text-center space-y-3">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">No Holdings Snapshots Yet</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Import statement PDFs to inspect parsed <code className="text-slate-700 dark:text-slate-300">汇总股票资料</code> snapshots.
         </p>
         <Link
           to="/import"
@@ -164,22 +164,22 @@ export function PositionsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             Holdings Snapshots (汇总股票资料)
           </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Statement-reported positions reconciled against header market values.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs text-slate-400">Snapshot Batch:</label>
+          <label className="text-xs text-slate-500 dark:text-slate-400">Snapshot Batch:</label>
           <select
             value={selectedBatchId ?? ''}
             onChange={(e) =>
               setSelectedBatchId(e.target.value ? Number(e.target.value) : undefined)
             }
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           >
             <option value="">Latest per selected account</option>
             {batches.map((b) => (
@@ -220,10 +220,10 @@ export function PositionsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-xs dark:shadow-none dark:border-slate-800 dark:bg-slate-900/50 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs sm:text-sm text-left">
-            <thead className="bg-slate-950/90 text-xs text-slate-400 border-b border-slate-800">
+            <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200 dark:bg-slate-950/90 dark:text-slate-400 dark:border-slate-800">
               {table.getHeaderGroups().map((hg) => (
                 <tr key={hg.id}>
                   {hg.headers.map((header) => (
@@ -234,7 +234,7 @@ export function PositionsPage() {
                 </tr>
               ))}
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60">
               {isLoading ? (
                 <tr>
                   <td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">
@@ -249,7 +249,7 @@ export function PositionsPage() {
                 </tr>
               ) : (
                 table.getRowModel().rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-800/40 transition-colors">
+                  <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     {row.getAllCells().map((cell) => (
                       <td key={cell.id} className="px-4 py-2.5">
                         <table.FlexRender cell={cell} />

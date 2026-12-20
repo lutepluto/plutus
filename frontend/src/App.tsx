@@ -5,6 +5,7 @@ import { ImportPage } from './pages/ImportPage'
 import { LedgerPage } from './pages/LedgerPage'
 import { PositionsPage } from './pages/PositionsPage'
 import { AccountScopeProvider, useAccountScope } from './state/accountScope'
+import { ThemeProvider } from './state/theme'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,20 +28,22 @@ function HomeRedirect() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AccountScopeProvider>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<HomeRedirect />} />
-              <Route path="/import" element={<ImportPage />} />
-              <Route path="/ledger" element={<LedgerPage />} />
-              <Route path="/positions" element={<PositionsPage />} />
-              <Route path="*" element={<HomeRedirect />} />
-            </Routes>
-          </Layout>
-        </AccountScopeProvider>
-      </BrowserRouter>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AccountScopeProvider>
+            <Layout>
+              <Routes>
+                <Route path="/" element={<HomeRedirect />} />
+                <Route path="/import" element={<ImportPage />} />
+                <Route path="/ledger" element={<LedgerPage />} />
+                <Route path="/positions" element={<PositionsPage />} />
+                <Route path="*" element={<HomeRedirect />} />
+              </Routes>
+            </Layout>
+          </AccountScopeProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }
