@@ -22,18 +22,22 @@ make setup
 
 ### 2. Development Mode (Hot Reload)
 
-Starts FastAPI (`http://localhost:8000`) and Vite (`http://localhost:5173`, proxying `/api` to `:8000`):
+Starts FastAPI (`http://127.0.0.1:8000` by default) and Vite (`http://localhost:5173`, automatically falling back to the next free port on conflict and proxying `/api` to `BACKEND_PORT`):
 
 ```bash
 make dev
+# Override ports if 8000 or 5173 is in use:
+make dev BACKEND_PORT=8080 FRONTEND_PORT=5174
 ```
 
 ### 3. Single-Server Mode
 
-Builds the frontend bundle and serves both API and SPA from FastAPI at `http://localhost:8000`:
+Builds the frontend bundle and serves both API and SPA from FastAPI (`BACKEND_PORT=8000` by default):
 
 ```bash
 make start
+# Or on a custom port:
+make start BACKEND_PORT=8080
 ```
 
 ## Importing Broker Statements
