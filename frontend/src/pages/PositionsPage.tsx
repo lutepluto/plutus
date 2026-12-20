@@ -3,16 +3,17 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table'
 import { fetchPositions, type HoldingItem } from '../api/client'
 import { KpiCard } from '../components/KpiCard'
 import { useAccountScope } from '../state/accountScope'
 import { formatMoney, formatNumber, formatSignedMoney, pnlColorClass } from '../utils/format'
 
-const colHelper = createColumnHelper<HoldingItem>()
+const features = tableFeatures({})
+const colHelper = createColumnHelper<typeof features, HoldingItem>()
+const EMPTY_HOLDINGS: HoldingItem[] = []
 
 export function PositionsPage() {
   const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope()
@@ -25,7 +26,7 @@ export function PositionsPage() {
   })
 
   const columns = useMemo(() => {
-    return [
+    return colHelper.columns([
       ...(isCombined
         ? [
             colHelper.display({
@@ -120,16 +121,16 @@ export function PositionsPage() {
           </span>
         ),
       }),
-    ]
+    ])
   }, [isCombined, formatAccountShort])
 
-  const items = data?.items ?? []
+  const items = data?.items ?? EMPTY_HOLDINGS
   const batches = data?.batches ?? []
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   })
 
   if (accounts.length === 0) {
@@ -227,9 +228,7 @@ export function PositionsPage() {
                 <tr key={hg.id}>
                   {hg.headers.map((header) => (
                     <th key={header.id} className="px-4 py-2.5 font-medium">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                     </th>
                   ))}
                 </tr>
@@ -251,9 +250,9 @@ export function PositionsPage() {
               ) : (
                 table.getRowModel().rows.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-800/40 transition-colors">
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <td key={cell.id} className="px-4 py-2.5">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        <table.FlexRender cell={cell} />
                       </td>
                     ))}
                   </tr>

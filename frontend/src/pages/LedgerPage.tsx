@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
+  tableFeatures,
+  useTable,
 } from '@tanstack/react-table'
 import { ArrowDownUp, ChevronLeft, ChevronRight, Download, RotateCcw, Search } from 'lucide-react'
 import { fetchLedger, getLedgerCsvUrl, type LedgerItem } from '../api/client'
@@ -33,7 +32,9 @@ const KIND_OPTIONS = [
   { value: 'OTHER', label: 'OTHER · 其他' },
 ]
 
-const colHelper = createColumnHelper<LedgerItem>()
+const features = tableFeatures({})
+const colHelper = createColumnHelper<typeof features, LedgerItem>()
+const EMPTY_LEDGER_ITEMS: LedgerItem[] = []
 
 export function LedgerPage() {
   const { accounts, accountsParam, isCombined, formatAccountShort } = useAccountScope()
@@ -91,169 +92,172 @@ export function LedgerPage() {
     setOffset(0)
   }
 
-  const columns = useMemo(() => {
-    const cols = [
-      colHelper.accessor('date', {
-        header: () => (
-          <button
-            type="button"
-            onClick={() => toggleSort('date')}
-            className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
-          >
-            <span>Date</span>
-            <ArrowDownUp className="h-3 w-3" />
-          </button>
-        ),
-        cell: (info) => (
-          <span className="whitespace-nowrap tabular-nums text-slate-200">
-            {info.getValue()}{' '}
-            <span className="text-[11px] text-slate-500">#{info.row.original.seq}</span>
-          </span>
-        ),
-      }),
-      ...(isCombined
-        ? [
-            colHelper.display({
-              id: 'account',
-              header: 'Account',
-              cell: (info) => (
-                <span className="whitespace-nowrap text-xs text-slate-300">
-                  {formatAccountShort(info.row.original)}
-                </span>
-              ),
-            }),
-          ]
-        : []),
-      colHelper.accessor('kind', {
-        header: () => (
-          <button
-            type="button"
-            onClick={() => toggleSort('kind')}
-            className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
-          >
-            <span>Category</span>
-            <ArrowDownUp className="h-3 w-3" />
-          </button>
-        ),
-        cell: (info) => (
-          <span
-            className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kindBadgeClass(
-              info.getValue(),
-            )}`}
-          >
-            {info.row.original.raw_kind}
-          </span>
-        ),
-      }),
-      colHelper.accessor('code', {
-        header: () => (
-          <button
-            type="button"
-            onClick={() => toggleSort('code')}
-            className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
-          >
-            <span>Security</span>
-            <ArrowDownUp className="h-3 w-3" />
-          </button>
-        ),
-        cell: (info) => {
-          const item = info.row.original
-          if (!item.code) return <span className="text-slate-600">—</span>
-          return (
-            <div className="flex items-center gap-1.5 whitespace-nowrap">
-              {item.market && (
-                <span className="rounded bg-slate-800 px-1 py-0.5 text-[10px] font-medium text-slate-400">
-                  {item.market}
-                </span>
-              )}
-              <span className="font-mono text-slate-200">{item.code}</span>
-              <span className="text-slate-300">{item.name}</span>
-            </div>
-          )
-        },
-      }),
-      colHelper.accessor('qty', {
-        header: () => <div className="text-right">Qty</div>,
-        cell: (info) => (
-          <div className="text-right tabular-nums text-slate-200">
-            {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue())}
-          </div>
-        ),
-      }),
-      colHelper.accessor('price', {
-        header: () => <div className="text-right">Price</div>,
-        cell: (info) => (
-          <div className="text-right tabular-nums text-slate-300">
-            {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue(), 4)}
-          </div>
-        ),
-      }),
-      colHelper.accessor('amount', {
-        header: () => (
-          <div className="text-right">
+  const columns = useMemo(
+    () =>
+      colHelper.columns([
+        colHelper.accessor('date', {
+          header: () => (
             <button
               type="button"
-              onClick={() => toggleSort('amount')}
+              onClick={() => toggleSort('date')}
               className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
             >
-              <span>Net Amount</span>
+              <span>Date</span>
               <ArrowDownUp className="h-3 w-3" />
             </button>
-          </div>
-        ),
-        cell: (info) => (
-          <div className={`text-right tabular-nums font-medium whitespace-nowrap ${pnlColorClass(info.getValue())}`}>
-            {formatSignedMoney(info.getValue())}
-          </div>
-        ),
-      }),
-      colHelper.accessor('total_fee', {
-        header: () => <div className="text-right">Fees</div>,
-        cell: (info) => {
-          const item = info.row.original
-          const tf = Number(info.getValue())
-          if (tf === 0) return <div className="text-right text-slate-600">—</div>
-          return (
+          ),
+          cell: (info) => (
+            <span className="whitespace-nowrap tabular-nums text-slate-200">
+              {info.getValue()}{' '}
+              <span className="text-[11px] text-slate-500">#{info.row.original.seq}</span>
+            </span>
+          ),
+        }),
+        ...(isCombined
+          ? [
+              colHelper.display({
+                id: 'account',
+                header: 'Account',
+                cell: (info) => (
+                  <span className="whitespace-nowrap text-xs text-slate-300">
+                    {formatAccountShort(info.row.original)}
+                  </span>
+                ),
+              }),
+            ]
+          : []),
+        colHelper.accessor('kind', {
+          header: () => (
+            <button
+              type="button"
+              onClick={() => toggleSort('kind')}
+              className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+            >
+              <span>Category</span>
+              <ArrowDownUp className="h-3 w-3" />
+            </button>
+          ),
+          cell: (info) => (
+            <span
+              className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kindBadgeClass(
+                info.getValue(),
+              )}`}
+            >
+              {info.row.original.raw_kind}
+            </span>
+          ),
+        }),
+        colHelper.accessor('code', {
+          header: () => (
+            <button
+              type="button"
+              onClick={() => toggleSort('code')}
+              className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+            >
+              <span>Security</span>
+              <ArrowDownUp className="h-3 w-3" />
+            </button>
+          ),
+          cell: (info) => {
+            const item = info.row.original
+            if (!item.code) return <span className="text-slate-600">—</span>
+            return (
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
+                {item.market && (
+                  <span className="rounded bg-slate-800 px-1 py-0.5 text-[10px] font-medium text-slate-400">
+                    {item.market}
+                  </span>
+                )}
+                <span className="font-mono text-slate-200">{item.code}</span>
+                <span className="text-slate-300">{item.name}</span>
+              </div>
+            )
+          },
+        }),
+        colHelper.accessor('qty', {
+          header: () => <div className="text-right">Qty</div>,
+          cell: (info) => (
+            <div className="text-right tabular-nums text-slate-200">
+              {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue())}
+            </div>
+          ),
+        }),
+        colHelper.accessor('price', {
+          header: () => <div className="text-right">Price</div>,
+          cell: (info) => (
+            <div className="text-right tabular-nums text-slate-300">
+              {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue(), 4)}
+            </div>
+          ),
+        }),
+        colHelper.accessor('amount', {
+          header: () => (
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => toggleSort('amount')}
+                className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+              >
+                <span>Net Amount</span>
+                <ArrowDownUp className="h-3 w-3" />
+              </button>
+            </div>
+          ),
+          cell: (info) => (
             <div
-              title={`Commission: ¥${item.fee} · Stamp Tax: ¥${item.stamp_tax} · Transfer: ¥${item.transfer_fee}`}
-              className="text-right tabular-nums text-slate-400 cursor-help"
+              className={`text-right tabular-nums font-medium whitespace-nowrap ${pnlColorClass(info.getValue())}`}
             >
-              ¥{formatMoney(tf)}
+              {formatSignedMoney(info.getValue())}
             </div>
-          )
-        },
-      }),
-      colHelper.accessor('balance', {
-        header: () => (
-          <div className="text-right">
-            <button
-              type="button"
-              onClick={() => toggleSort('balance')}
-              className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
-            >
-              <span>Balance</span>
-              <ArrowDownUp className="h-3 w-3" />
-            </button>
-          </div>
-        ),
-        cell: (info) => (
-          <div className="text-right tabular-nums text-slate-200 whitespace-nowrap">
-            ¥{formatMoney(info.getValue())}
-          </div>
-        ),
-      }),
-    ]
-    return cols
+          ),
+        }),
+        colHelper.accessor('total_fee', {
+          header: () => <div className="text-right">Fees</div>,
+          cell: (info) => {
+            const item = info.row.original
+            const tf = Number(info.getValue())
+            if (tf === 0) return <div className="text-right text-slate-600">—</div>
+            return (
+              <div
+                title={`Commission: ¥${item.fee} · Stamp Tax: ¥${item.stamp_tax} · Transfer: ¥${item.transfer_fee}`}
+                className="text-right tabular-nums text-slate-400 cursor-help"
+              >
+                ¥{formatMoney(tf)}
+              </div>
+            )
+          },
+        }),
+        colHelper.accessor('balance', {
+          header: () => (
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => toggleSort('balance')}
+                className="inline-flex items-center gap-1 hover:text-slate-200 cursor-pointer"
+              >
+                <span>Balance</span>
+                <ArrowDownUp className="h-3 w-3" />
+              </button>
+            </div>
+          ),
+          cell: (info) => (
+            <div className="text-right tabular-nums text-slate-200 whitespace-nowrap">
+              ¥{formatMoney(info.getValue())}
+            </div>
+          ),
+        }),
+      ]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCombined, formatAccountShort, sortBy, sortDir])
+    [isCombined, formatAccountShort, sortBy, sortDir],
+  )
 
-  const items = data?.items ?? []
+  const items = data?.items ?? EMPTY_LEDGER_ITEMS
   const total = data?.total ?? 0
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data: items,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   })
 
   if (accounts.length === 0) {
@@ -435,9 +439,7 @@ export function LedgerPage() {
                 <tr key={hg.id}>
                   {hg.headers.map((header) => (
                     <th key={header.id} className="px-3.5 py-2.5 font-medium">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                     </th>
                   ))}
                 </tr>
@@ -459,9 +461,9 @@ export function LedgerPage() {
               ) : (
                 table.getRowModel().rows.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-800/40 transition-colors">
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <td key={cell.id} className="px-3.5 py-2">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        <table.FlexRender cell={cell} />
                       </td>
                     ))}
                   </tr>
