@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Briefcase, FileUp, ListOrdered, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Briefcase, FileUp, ListOrdered, RefreshCw, TrendingUp } from 'lucide-react';
+import { useAccountScope } from '../state/accountScope';
 import { AccountPicker } from './AccountPicker';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -20,6 +21,7 @@ const UPCOMING_ITEMS = [
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const search = location.search;
+  const { accountsError, refetchAccounts } = useAccountScope();
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 flex flex-col transition-colors">
@@ -81,7 +83,25 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6">
+        {accountsError && (
+          <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>{accountsError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={refetchAccounts}
+              className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-slate-900 dark:text-rose-200 dark:hover:bg-slate-800 shrink-0 cursor-pointer"
+            >
+              <RefreshCw className="h-3 w-3" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

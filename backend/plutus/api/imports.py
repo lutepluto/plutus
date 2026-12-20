@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlmodel import Session, select
+from starlette.concurrency import run_in_threadpool
 
 from plutus.api.deps import mask_name, mask_number, parse_account_ids
 from plutus.db import get_session
@@ -54,7 +55,12 @@ async def upload_and_preview(
         tmp_pdf = Path(tmp_dir) / Path(filename).name
         tmp_pdf.write_bytes(contents)
         try:
-            preview = preview_import(session, tmp_pdf, source_filename=Path(filename).name)
+            preview = await run_in_threadpool(
+                preview_import,
+                session,
+                tmp_pdf,
+                source_filename=Path(filename).name,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

@@ -22,12 +22,13 @@ make setup
 
 ### 2. Development Mode (Hot Reload)
 
-Starts FastAPI (`http://127.0.0.1:8000` by default) and Vite (`http://localhost:5173`, automatically falling back to the next free port on conflict and proxying `/api` to `BACKEND_PORT`):
+Starts FastAPI (`http://127.0.0.1:8000` by default) and Vite (`http://localhost:5173`). Both servers automatically fall back to the next free port on conflict, and Vite automatically proxies `/api` to the active Plutus backend port:
 
 ```bash
 make dev
-# Override ports if 8000 or 5173 is in use:
-make dev BACKEND_PORT=8080 FRONTEND_PORT=5174
+# Or run in two separate terminals (Vite auto-discovers the backend port via data/.backend.json):
+make backend
+make frontend
 ```
 
 ### 3. Single-Server Mode

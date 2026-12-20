@@ -16,6 +16,7 @@ class Settings:
     uploads_dir: Path
     previews_dir: Path
     frontend_dist_dir: Path
+    runtime_backend_file: Path
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -36,4 +37,5 @@ def get_settings() -> Settings:
         uploads_dir=data_dir / "uploads",
         previews_dir=data_dir / "previews",
         frontend_dist_dir=REPO_ROOT / "frontend" / "dist",
+        runtime_backend_file=data_dir / ".backend.json",
     )

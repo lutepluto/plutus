@@ -232,12 +232,18 @@ export interface PositionsResponse {
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
+    const isPlutusApi = res.headers.get('x-plutus-api') === '1';
     let detail = `HTTP ${res.status}`;
     try {
       const err = (await res.json()) as { detail?: string };
       if (err.detail) detail = err.detail;
     } catch {
       // ignore JSON parse error
+    }
+    if (!isPlutusApi && (res.status === 404 || res.status === 502 || res.status === 503 || res.status === 504)) {
+      throw new Error(
+        `Cannot reach Plutus backend API (HTTP ${res.status}). Another service may be occupying port 8000, or the backend server is not running. Run "make dev" to start both servers.`
+      );
     }
     throw new Error(detail);
   }

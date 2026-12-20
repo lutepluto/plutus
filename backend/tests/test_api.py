@@ -7,8 +7,9 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 
+from plutus.cli import find_available_port
 from plutus.config import REPO_ROOT
-from plutus.main import app
+from plutus.main import app, clear_runtime_backend_info, write_runtime_backend_info
 from plutus.models import CashFlowKind
 from plutus.parsers.base import ParsedCashFlow, ParsedHolding, ParsedStatement
 
@@ -243,4 +244,37 @@ def test_real_pdfs_http_upload_commit_browse_and_spa(tmp_path: Path, monkeypatch
             spa_res = client.get("/ledger")
             assert spa_res.status_code == 200
             assert '<div id="root"></div>' in spa_res.text
+
+
+def test_port_fallback_and_runtime_backend_metadata(tmp_path: Path, monkeypatch) -> None:
+    import json
+    import socket
+
+    data_dir = tmp_path / "runtime_data"
+    monkeypatch.setenv("PLUTUS_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("PLUTUS_DB_PATH", str(data_dir / "plutus.db"))
+    monkeypatch.setattr("plutus.db._engine", None)
+    monkeypatch.setattr("plutus.db._engine_url", None)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as occupied:
+        occupied.bind(("127.0.0.1", 0))
+        busy_port = occupied.getsockname()[1]
+        fallback_port = find_available_port("127.0.0.1", busy_port)
+        assert fallback_port > busy_port
+        with pytest.raises(RuntimeError):
+            find_available_port("127.0.0.1", busy_port, strict=True)
+
+    write_runtime_backend_info("127.0.0.1", 8123)
+    runtime_file = data_dir / ".backend.json"
+    assert runtime_file.is_file()
+    meta = json.loads(runtime_file.read_text(encoding="utf-8"))
+    assert meta["url"] == "http://127.0.0.1:8123"
+    clear_runtime_backend_info()
+    assert not runtime_file.exists()
+
+    with TestClient(app) as client:
+        health_res = client.get("/api/health")
+        assert health_res.status_code == 200
+        assert health_res.headers.get("x-plutus-api") == "1"
+        assert health_res.json()["service"] == "plutus"
 

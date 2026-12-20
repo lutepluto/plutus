@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+import socket
 import sys
 from pathlib import Path
 
@@ -9,6 +11,67 @@ from sqlmodel import Session
 from plutus.config import get_settings
 from plutus.db import get_engine, init_db
 from plutus.importer import commit_import, preview_import
+
+
+def find_available_port(host: str, preferred_port: int, *, strict: bool = False, max_tries: int = 50) -> int:
+    bind_host = "127.0.0.1" if host == "localhost" else host
+    for offset in range(1 if strict else max_tries):
+        candidate = preferred_port + offset
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind((bind_host, candidate))
+                return candidate
+            except OSError:
+                if strict:
+                    raise RuntimeError(f"Port {candidate} on {host} is already in use.") from None
+                continue
+    raise RuntimeError(f"Could not find an open port starting from {preferred_port} on {host}.")
+
+
+def _cmd_free_port(args: argparse.Namespace) -> int:
+    try:
+        port = find_available_port(args.host, args.port, strict=args.strict_port)
+    except RuntimeError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
+    print(port)
+    return 0
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from plutus.main import clear_runtime_backend_info, write_runtime_backend_info
+
+    host: str = args.host
+    preferred_port: int = args.port
+    try:
+        port = find_available_port(host, preferred_port, strict=args.strict_port)
+    except RuntimeError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 1
+
+    if port != preferred_port:
+        print(
+            f"[plutus] Port {preferred_port} is in use, automatically switching backend to http://{host}:{port}",
+            flush=True,
+        )
+    else:
+        print(f"[plutus] Starting backend on http://{host}:{port}", flush=True)
+
+    os.environ["PLUTUS_BOUND_HOST"] = host
+    os.environ["PLUTUS_BOUND_PORT"] = str(port)
+    write_runtime_backend_info(host, port)
+    try:
+        uvicorn.run(
+            "plutus.main:app",
+            host=host,
+            port=port,
+            reload=args.reload,
+        )
+    finally:
+        clear_runtime_backend_info()
+    return 0
 
 
 def _cmd_import(args: argparse.Namespace) -> int:
@@ -41,7 +104,10 @@ def _cmd_import(args: argparse.Namespace) -> int:
                 continue
 
             if c["errors"] > 0 and not args.force:
-                print(f"  [SKIPPED] {path.name} has {c['errors']} validation error(s). Use --force to override.", file=sys.stderr)
+                print(
+                    f"  [SKIPPED] {path.name} has {c['errors']} validation error(s). Use --force to override.",
+                    file=sys.stderr,
+                )
                 exit_code = 1
                 continue
 
@@ -68,6 +134,23 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="plutus", description="Plutus — Personal Trading Data Platform CLI")
     parser.add_argument("--version", action="version", version="plutus 0.1.0")
     sub = parser.add_subparsers(dest="command")
+
+    default_host = os.environ.get("BACKEND_HOST", "127.0.0.1")
+    default_port_raw = os.environ.get("BACKEND_PORT", "8000")
+    default_port = int(default_port_raw) if default_port_raw.isdigit() else 8000
+
+    p_serve = sub.add_parser("serve", help="Start the Plutus FastAPI server (auto-selects free port on conflict)")
+    p_serve.add_argument("--host", default=default_host, help="Bind host (default: BACKEND_HOST or 127.0.0.1)")
+    p_serve.add_argument("--port", type=int, default=default_port, help="Preferred port (default: BACKEND_PORT or 8000)")
+    p_serve.add_argument("--reload", action="store_true", help="Enable auto-reload for development")
+    p_serve.add_argument("--strict-port", action="store_true", help="Fail instead of picking next port if port is busy")
+    p_serve.set_defaults(func=_cmd_serve)
+
+    p_port = sub.add_parser("free-port", help="Print an available TCP port starting from --port")
+    p_port.add_argument("--host", default=default_host)
+    p_port.add_argument("--port", type=int, default=default_port)
+    p_port.add_argument("--strict-port", action="store_true")
+    p_port.set_defaults(func=_cmd_free_port)
 
     p_imp = sub.add_parser("import", help="Parse, validate, and import broker statement PDFs")
     p_imp.add_argument("files", nargs="+", help="Path(s) to statement PDF files")

@@ -18,6 +18,8 @@ function parseIds(raw: string | null): number[] {
 export interface AccountScopeValue {
   accounts: AccountInfo[];
   isLoadingAccounts: boolean;
+  accountsError: string | null;
+  refetchAccounts: () => void;
   selectedIds: number[];
   accountsParam: string | undefined;
   isCombined: boolean;
@@ -41,10 +43,20 @@ const AccountScopeContext = createContext<AccountScopeValue | null>(null);
 
 export function AccountScopeProvider({ children }: { children: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: accounts = [], isLoading: isLoadingAccounts } = useQuery({
+  const {
+    data: accounts = [],
+    isLoading: isLoadingAccounts,
+    error: rawAccountsError,
+    refetch: refetchAccountsQuery,
+  } = useQuery({
     queryKey: ['accounts'],
     queryFn: fetchAccounts,
   });
+
+  const accountsError = rawAccountsError instanceof Error ? rawAccountsError.message : null;
+  const refetchAccounts = useCallback(() => {
+    void refetchAccountsQuery();
+  }, [refetchAccountsQuery]);
 
   const [masked, setMaskedState] = useState<boolean>(() => {
     const saved = localStorage.getItem(STORAGE_MASKED_KEY);
@@ -160,6 +172,8 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
     () => ({
       accounts,
       isLoadingAccounts,
+      accountsError,
+      refetchAccounts,
       selectedIds,
       accountsParam: selectedIds.length > 0 ? selectedIds.join(',') : undefined,
       isCombined: selectedIds.length > 1,
@@ -173,6 +187,8 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
     [
       accounts,
       isLoadingAccounts,
+      accountsError,
+      refetchAccounts,
       selectedIds,
       masked,
       setMasked,
