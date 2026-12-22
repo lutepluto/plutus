@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { AccountInfo } from '../api/client';
 import { AccountScopeProvider } from '../state/accountScope';
@@ -80,15 +80,25 @@ export function mockMatchMedia(prefersDark = false) {
   }));
 }
 
-/** Render with Theme + QueryClient + Router + AccountScope providers. */
-export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?: string } = {}) {
+/** Render with Theme + QueryClient + Data Router + AccountScope providers. */
+export function renderWithProviders(
+  ui: ReactElement,
+  { route = '/', children }: { route?: string; children?: RouteObject[] } = {}
+) {
   mockMatchMedia(false);
+  const router = createMemoryRouter(
+    [
+      {
+        element: <AccountScopeProvider>{ui}</AccountScopeProvider>,
+        children: children ?? [{ path: '*', element: null }],
+      },
+    ],
+    { initialEntries: [route] }
+  );
   return render(
     <ThemeProvider>
       <QueryClientProvider client={makeQueryClient()}>
-        <MemoryRouter initialEntries={[route]}>
-          <AccountScopeProvider>{ui}</AccountScopeProvider>
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </ThemeProvider>
   );

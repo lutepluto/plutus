@@ -10,14 +10,12 @@ afterEach(() => {
 });
 
 describe('Layout', () => {
-  it('renders navigation, upcoming items, theme toggle and children', async () => {
+  it('renders navigation, upcoming items, theme toggle and outlet content', async () => {
     mockApi({ 'GET /api/accounts': [makeAccount()] });
-    renderWithProviders(
-      <Layout>
-        <p>page body</p>
-      </Layout>,
-      { route: '/ledger?accounts=1' }
-    );
+    renderWithProviders(<Layout />, {
+      route: '/ledger?accounts=1',
+      children: [{ path: '*', element: <p>page body</p> }],
+    });
     expect(screen.getByText('page body')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ledger/ })).toHaveAttribute('href', '/ledger?accounts=1');
     expect(screen.getByRole('link', { name: /Holdings/ })).toHaveAttribute('href', '/positions?accounts=1');
@@ -33,7 +31,9 @@ describe('Layout', () => {
     const fetchMock = mockApi({
       'GET /api/accounts': () => (fail ? apiError(500, 'backend down') : [makeAccount()]),
     });
-    renderWithProviders(<Layout>x</Layout>);
+    renderWithProviders(<Layout />, {
+      children: [{ path: '*', element: <span>x</span> }],
+    });
     expect(await screen.findByText('backend down')).toBeInTheDocument();
     const calls = fetchMock.mock.calls.length;
     fail = false;

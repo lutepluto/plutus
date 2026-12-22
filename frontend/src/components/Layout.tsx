@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AlertTriangle, Briefcase, FileUp, ListOrdered, RefreshCw, TrendingUp } from 'lucide-react';
 import { useAccountScope } from '../state/accountScope';
 import { AccountPicker } from './AccountPicker';
@@ -18,7 +17,7 @@ const UPCOMING_ITEMS = [
   { label: 'Behavior', milestone: 'M4' },
 ];
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout() {
   const location = useLocation();
   const search = location.search;
   const { accountsError, refetchAccounts } = useAccountScope();
@@ -100,7 +99,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        {children}
+        <Outlet />
       </main>
     </div>
   );

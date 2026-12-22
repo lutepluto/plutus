@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeAccount, mockApi, mockMatchMedia } from './test/utils';
 
@@ -38,12 +39,15 @@ describe('App routing', () => {
     await waitFor(() => expect(window.location.search).toContain('accounts=1'));
   });
 
-  it('renders the positions route', async () => {
+  it('renders the positions route and navigates via data router links', async () => {
     mockMatchMedia(false);
     mockApi({ 'GET /api/accounts': [makeAccount()] });
     window.history.pushState({}, '', '/positions');
     const App = await loadApp();
     render(<App />);
     expect(await screen.findByText('positions-page')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: /Import/ }));
+    expect(await screen.findByText('import-page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/import');
   });
 });
