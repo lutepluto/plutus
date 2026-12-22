@@ -60,6 +60,21 @@ describe('ThemeProvider', () => {
     expect(result.current.theme).toBe('light');
   });
 
+  it('toggles back from dark to light', () => {
+    localStorage.setItem('plutus.theme', 'dark');
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    act(() => result.current.toggleTheme());
+    expect(result.current.theme).toBe('light');
+    expect(localStorage.getItem('plutus.theme')).toBe('light');
+  });
+
+  it('follows OS change back to light when nothing is saved', () => {
+    const listeners = mockMatchMedia(true);
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    act(() => listeners.forEach((cb) => cb({ matches: false } as MediaQueryListEvent)));
+    expect(result.current.theme).toBe('light');
+  });
+
   it('throws outside the provider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => renderHook(() => useTheme())).toThrow(/ThemeProvider/);

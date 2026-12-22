@@ -1,13 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { commitImport, fetchAccounts, fetchLedger, getLedgerCsvUrl, uploadImportPreview } from './client';
+import {
+  commitImport,
+  deleteImportBatch,
+  fetchAccounts,
+  fetchImportBatches,
+  fetchLedger,
+  fetchPositions,
+  getLedgerCsvUrl,
+  patchAccountLabel,
+  uploadImportPreview,
+} from './client';
 
 function mockFetch(body: unknown, init: { status?: number; plutus?: boolean } = {}) {
   const { status = 200, plutus = true } = init;
-  const fn = vi.fn().mockResolvedValue(
-    new Response(JSON.stringify(body), {
-      status,
-      headers: plutus ? { 'x-plutus-api': '1' } : {},
-    })
+  const fn = vi.fn().mockImplementation(
+    async () =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: plutus ? { 'x-plutus-api': '1' } : {},
+      })
   );
   vi.stubGlobal('fetch', fn);
   return fn;
@@ -71,6 +82,66 @@ describe('API client', () => {
     expect(url).toBe('/api/imports');
     expect(init.method).toBe('POST');
     expect((init.body as FormData).get('file')).toBeInstanceOf(File);
+  });
+
+  it('patches account labels', async () => {
+    const fn = mockFetch({ id: 3 });
+    await patchAccountLabel(3, 'x');
+    const [url, init] = fn.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/accounts/3');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ label: 'x' });
+  });
+
+  it('lists and deletes import batches', async () => {
+    const fn = mockFetch([]);
+    await fetchImportBatches();
+    await fetchImportBatches('1,2');
+    expect(fn.mock.calls[0][0]).toBe('/api/imports');
+    expect(fn.mock.calls[1][0]).toBe('/api/imports?accounts=1%2C2');
+    await deleteImportBatch(7);
+    expect(fn.mock.calls[2]).toEqual(['/api/imports/7', { method: 'DELETE' }]);
+  });
+
+  it('fetches positions with optional filters', async () => {
+    const fn = mockFetch({});
+    await fetchPositions();
+    await fetchPositions('1', 4);
+    expect(fn.mock.calls[0][0]).toBe('/api/positions');
+    expect(fn.mock.calls[1][0]).toBe('/api/positions?accounts=1&batch_id=4');
+  });
+
+  it('builds every ledger filter and an empty query', async () => {
+    const fn = mockFetch({});
+    await fetchLedger({});
+    expect(fn.mock.calls[0][0]).toBe('/api/ledger');
+    await fetchLedger({
+      accounts: '1',
+      from: '2026-01-01',
+      to: '2026-02-01',
+      kind: 'BUY',
+      code: '600000',
+      q: 'x',
+      batch_id: 2,
+      sort_by: 'date',
+      sort_dir: 'asc',
+      limit: 5,
+      offset: 10,
+    });
+    const sp = new URLSearchParams((fn.mock.calls[1][0] as string).split('?')[1]);
+    expect(Object.fromEntries(sp)).toEqual({
+      accounts: '1',
+      from: '2026-01-01',
+      to: '2026-02-01',
+      kind: 'BUY',
+      code: '600000',
+      q: 'x',
+      batch_id: '2',
+      sort_by: 'date',
+      sort_dir: 'asc',
+      limit: '5',
+      offset: '10',
+    });
   });
 
   it('encodes the token and sends allow_errors on commit', async () => {

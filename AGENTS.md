@@ -21,7 +21,8 @@ Guidance for AI agents working on **Plutus**, a local, privacy-first personal tr
 | Install all | `make setup` |
 | Dev (backend + frontend) | `make dev` (auto-picks a free backend port, writes `data/.backend.json`; Vite proxy reads it) |
 | Production-like run | `make start` |
-| All checks | `make test` (pytest + prettier check + eslint + tsc/build) |
+| All checks | `make test` (pytest + prettier check + eslint + vitest coverage + tsc/build) |
+| Frontend tests | `pnpm --dir frontend run test` / `coverage` (HTML report in `frontend/coverage/`) |
 | Import PDFs | `make import FILES='bills/*.pdf'` |
 
 Ports are configurable via `BACKEND_HOST`, `BACKEND_PORT` (default 8000), `FRONTEND_PORT` (default 5173).
@@ -34,6 +35,7 @@ Ports are configurable via `BACKEND_HOST`, `BACKEND_PORT` (default 8000), `FRONT
 - **Formatting**: Prettier config in `frontend/.prettierrc` (semi, single quotes, es5 trailing commas, width 120). Run `pnpm --dir frontend run format` after edits.
 - **Money**: use `Decimal` / `ExactDecimal` columns; never floats for amounts.
 - **Backend**: all API routes under `/api`; keep `/api/health` returning `{"status":"ok","service":"plutus"}`.
+- **Frontend tests**: Vitest + Testing Library; every file under `frontend/src` must keep >=90% statements/branches/functions/lines coverage (enforced per file). Add tests with every frontend change; use helpers in `src/test/utils.tsx`.
 - **Tests**: add/extend pytest tests with every backend change; tests run offline using cached OCR in `data/ocr_cache/`.
 
 ## Git

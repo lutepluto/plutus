@@ -36,3 +36,4 @@ frontend/.vite/
 .env
 .env.*
 !.env.example
+frontend/coverage/

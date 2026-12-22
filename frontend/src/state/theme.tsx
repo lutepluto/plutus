@@ -6,6 +6,7 @@ export type Theme = 'light' | 'dark';
 const STORAGE_THEME_KEY = 'plutus.theme';
 
 function resolveInitialTheme(): Theme {
+  /* v8 ignore next -- SSR guard, window always exists in the browser */
   if (typeof window === 'undefined') return 'dark';
   const saved = localStorage.getItem(STORAGE_THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
