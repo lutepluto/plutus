@@ -34,6 +34,7 @@ def _make_settings(tmp_path: Path) -> Settings:
         uploads_dir=data_dir / "uploads",
         previews_dir=data_dir / "previews",
         frontend_dist_dir=REPO_ROOT / "frontend" / "dist",
+        runtime_backend_file=data_dir / ".backend.json",
     )
     s.ensure_dirs()
     return s
