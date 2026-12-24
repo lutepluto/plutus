@@ -350,13 +350,15 @@ Each milestone ends with a working, tested portal and a checkpoint for your revi
 
 ---
 
-### Milestone 3 — Market Data (AKShare), K-Line Charts & Mark-to-Market Dashboard
+### Milestone 3 — Market Data (AKShare), K-Line Charts & Mark-to-Market Dashboard *(Completed)*
 **Goal:** Enrich trades with daily OHLCV, sectors, and FX so you can visually review entries/exits on K-line charts and track true mark-to-market equity.
-- `Security`, `PriceBar`, `AdjFactor`, `FxRate` tables + AKShare provider with incremental caching and refresh status/button.
-- HKD execution-price recovery for 沪港通 fills (`price_exec`, `currency_exec`).
-- **Portal UI (M3 pages):**
-  - **Security Detail (`/securities/:code`)**: TradingView `lightweight-charts` K-line with `B ¥40,115` / `B HK$70,300` markers, hover details, avg-cost line, holding-period bands, `不复权`/`前复权` toggle, click-to-zoom from round-trip rows.
-  - **Dashboard**: KPI cards, mark-to-market equity curve & drawdown (deposits/withdrawals separated), monthly P&L heatmap, sector breakdown.
+- [x] `Security`, `PriceBar`, `AdjFactor`, `FxRate` tables + AKShare provider (`marketdata/provider.py`, `akshare_provider.py`, `service.py`) with incremental caching, CLI `plutus prices refresh`, and refresh status/button.
+- [x] HKD execution-price recovery for 沪港通 fills (`price_exec`, `currency_exec`).
+- [x] Mark-to-market daily equity curve, time-weighted return, drawdown (`analytics/equity.py`), and industry/sector breakdown (`analytics/sectors.py`), plus `/api/analytics/{equity|by-sector}`, `/api/securities/{code}[/bars|/trades]`, and `/api/market/{refresh|status}`.
+- [x] **Portal UI (M3 pages):**
+  - **Security Detail (`/securities/:code`)**: TradingView `lightweight-charts` K-line with `B ¥40,115` / `B HK$70,300` markers, hover details, avg-cost line, holding-period bands, `不复权`/`前复权` toggle, click-to-zoom from round-trip rows, and clickable stock links across Ledger/Trades/Positions/Securities.
+  - **Dashboard (`/dashboard`)**: KPI cards, mark-to-market equity curve & drawdown (deposits/withdrawals separated), monthly P&L heatmap, sector breakdown, and Refresh Prices action.
+- [x] Automated backend unit/API tests (`test_marketdata.py`, `test_equity_sectors.py`, `test_market_api.py`) and frontend Vitest tests (>=90% per-file coverage).
 
 ---
 
