@@ -326,7 +326,7 @@ The UI masks names and ID numbers by default. `make start` serves everything fro
 
 Each milestone ends with a working, tested portal and a checkpoint for your review before moving to the next milestone.
 
-### Milestone 1 — Import, Parse & Ledger Explorer *(Build First)*
+### Milestone 1 — Import, Parse & Ledger Explorer *(Completed)*
 **Goal:** You can start the portal (`make dev` or `make start`), drag-and-drop your 3 East Money PDFs, review parsed rows and balance-chain validation, commit them to SQLite, switch/combine accounts, and browse/filter/export the ledger and holdings snapshots.
 
 - **Repo & Infra:** `.gitignore` (ignores `bills/`, `data/`), `README.md`, `Makefile`, `backend/` (`uv` + FastAPI + SQLModel) and `frontend/` (Vite + React + TS + Tailwind) skeletons.
@@ -341,11 +341,12 @@ Each milestone ends with a working, tested portal and a checkpoint for your revi
 
 ---
 
-### Milestone 2 — FIFO Round-Trips, Core Analytics, Costs & Cash Mgmt
+### Milestone 2 — FIFO Round-Trips, Core Analytics, Costs & Cash Mgmt *(Completed)*
 **Goal:** Turn raw cash flows into actionable trading performance, fee analysis, and repo yield.
-- `OpeningLot` (implied opening positions + editable UI on **Positions** page).
-- `lots.py` (per-account FIFO matching → round-trips), `metrics.py`, `costs.py`, `repo.py`.
-- **Portal UI (M2 pages):** **Trades** (round-trips, P&L histogram, hold-days scatter), **Positions** (holdings + opening-lots editor), **Securities** (per-stock scorecard), **Costs** (fee breakdown, fee drag, ¥5 min-commission hits), **Cash Mgmt** (GC001/R-001 income, annualized yield, idle cash).
+- [x] `OpeningLot` model, implied opening-lot computation & import/rollback sync, CRUD + recompute API (`/api/opening-lots`), and editable UI on **Positions** page.
+- [x] `scope.py`, `lots.py` (per-account FIFO matching → round-trips & open lots), `metrics.py`, `costs.py`, `repo.py`, plus `/api/analytics/{summary|roundtrips|by-security|costs|repo}`.
+- [x] **Portal UI (M2 pages):** **Trades** (round-trips, P&L histogram, hold-days scatter), **Positions** (holdings + opening-lots editor), **Securities** (per-stock scorecard + top winners/losers), **Costs** (fee breakdown, fee drag, ¥5 min-commission hits), **Cash Mgmt** (GC001/R-001 income, annualized yield, idle cash timeline).
+- [x] Automated backend unit/API tests (`test_lots.py`, `test_metrics.py`, `test_costs_repo.py`, `test_scope.py`, `test_analytics_api.py`) and frontend Vitest tests (>=90% per-file coverage).
 
 ---
 
