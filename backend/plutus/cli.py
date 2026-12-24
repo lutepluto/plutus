@@ -125,8 +125,23 @@ def _cmd_import(args: argparse.Namespace) -> int:
 
 def _cmd_prices(args: argparse.Namespace) -> int:
     if args.prices_action == "refresh":
-        print("Market data refresh (AKShare) will be activated in Milestone 3.")
-        return 0
+        from plutus.marketdata.service import MarketDataService
+
+        engine = get_engine()
+        init_db(engine)
+        codes = [c.strip() for c in args.codes] if args.codes else None
+        service = MarketDataService()
+        with Session(engine) as session:
+            print("Refreshing market data via AKShare ...", flush=True)
+            job = service.refresh_codes(session, codes=codes, force=args.force)
+            print(
+                f"  Status: {job.status} | Codes: {job.completed_codes}/{job.total_codes} | "
+                f"Bars upserted: {job.bars_upserted} | FX upserted: {job.fx_upserted} | "
+                f"HK prices recovered: {job.hk_prices_recovered}"
+            )
+            for key, err in job.errors.items():
+                print(f"  [WARN] {key}: {err}", file=sys.stderr)
+            return 0 if job.status == "completed" else 1
     return 1
 
 
@@ -161,6 +176,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_prices = sub.add_parser("prices", help="Market data cache utilities")
     p_prices_sub = p_prices.add_subparsers(dest="prices_action", required=True)
     p_refresh = p_prices_sub.add_parser("refresh", help="Refresh daily OHLCV market data cache")
+    p_refresh.add_argument("--codes", nargs="*", default=None, help="Optional list of security codes to refresh")
+    p_refresh.add_argument("--force", action="store_true", help="Re-fetch full history instead of incremental gaps")
     p_refresh.set_defaults(func=_cmd_prices)
 
     return parser

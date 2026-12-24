@@ -126,3 +126,44 @@ class OpeningLot(SQLModel, table=True):
     cost_price: Decimal = decimal_field()
     as_of: dt.date = Field(index=True)
     source: str = Field(default="implied", index=True)  # "implied" | "manual"
+
+
+class Security(SQLModel, table=True):
+    """Security master metadata (market, type, industry)."""
+
+    code: str = Field(primary_key=True)
+    name: str
+    market: str = Field(index=True)  # SH / SZ / HK
+    type: str = Field(index=True)  # STOCK, ETF, REPO, HK_CONNECT
+    industry: str | None = Field(default=None)
+    info_updated_at: dt.datetime | None = Field(default=None)
+
+
+class PriceBar(SQLModel, table=True):
+    """Daily OHLCV cache (unadjusted / 不复权)."""
+
+    code: str = Field(primary_key=True, index=True)
+    date: dt.date = Field(primary_key=True, index=True)
+    open: Decimal = decimal_field()
+    high: Decimal = decimal_field()
+    low: Decimal = decimal_field()
+    close: Decimal = decimal_field()
+    volume: Decimal = decimal_field(default=Decimal("0"))
+    amount: Decimal = decimal_field(default=Decimal("0"))
+    currency: str = Field(default="CNY")  # CNY | HKD
+
+
+class AdjFactor(SQLModel, table=True):
+    """Forward adjustment factor (qfq_close / raw_close) for the 前复权 toggle."""
+
+    code: str = Field(primary_key=True, index=True)
+    date: dt.date = Field(primary_key=True, index=True)
+    factor: float
+
+
+class FxRate(SQLModel, table=True):
+    """Daily FX rates (e.g. HKDCNY)."""
+
+    pair: str = Field(primary_key=True)
+    date: dt.date = Field(primary_key=True, index=True)
+    rate: Decimal = decimal_field()

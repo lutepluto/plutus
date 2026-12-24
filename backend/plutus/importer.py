@@ -577,6 +577,9 @@ def commit_import(
 
     session.flush()
     sync_implied_opening_lots(session, account.id)
+    from plutus.marketdata.service import MarketDataService
+
+    MarketDataService().sync_securities_from_ledger(session)
     session.commit()
 
     # Clean up consumed preview file

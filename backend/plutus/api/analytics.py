@@ -7,10 +7,12 @@ from fastapi import APIRouter, Depends, Query
 from sqlmodel import Session
 
 from plutus.analytics.costs import compute_costs
+from plutus.analytics.equity import compute_equity_curve
 from plutus.analytics.lots import RoundTrip, filter_round_trips, match_scope_lots
 from plutus.analytics.metrics import compute_by_security, compute_summary_metrics
 from plutus.analytics.repo import compute_repo_analytics
 from plutus.analytics.scope import load_scope
+from plutus.analytics.sectors import compute_by_sector
 from plutus.api.deps import mask_name, mask_number, parse_account_ids
 from plutus.db import get_session
 from plutus.models import Account
@@ -163,3 +165,36 @@ def get_analytics_repo(
         pair["masked_holder_name"] = mask_name(acct.holder_name) if acct else ""
         pair["account_label"] = acct.label if acct else None
     return result
+
+
+@router.get("/equity")
+def get_analytics_equity(
+    accounts: str | None = Query(default=None),
+    from_date: dt.date | None = Query(default=None, alias="from"),
+    to_date: dt.date | None = Query(default=None, alias="to"),
+    session: Session = Depends(get_session),
+) -> dict[str, Any]:
+    account_ids = parse_account_ids(accounts)
+    scope = load_scope(session, account_ids)
+    return compute_equity_curve(session, scope, from_date=from_date, to_date=to_date)
+
+
+@router.get("/by-sector")
+def get_analytics_by_sector(
+    accounts: str | None = Query(default=None),
+    from_date: dt.date | None = Query(default=None, alias="from"),
+    to_date: dt.date | None = Query(default=None, alias="to"),
+    session: Session = Depends(get_session),
+) -> dict[str, Any]:
+    account_ids = parse_account_ids(accounts)
+    scope = load_scope(session, account_ids)
+    matched = match_scope_lots(scope)
+    filtered = filter_round_trips(matched.round_trips, from_date=from_date, to_date=to_date)
+    return compute_by_sector(
+        session=session,
+        scope=scope,
+        round_trips=filtered,
+        open_lots=matched.open_lots,
+        from_date=from_date,
+        to_date=to_date,
+    )
