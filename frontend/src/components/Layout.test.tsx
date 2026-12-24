@@ -18,9 +18,12 @@ describe('Layout', () => {
     });
     expect(screen.getByText('page body')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Ledger/ })).toHaveAttribute('href', '/ledger?accounts=1');
-    expect(screen.getByRole('link', { name: /Holdings/ })).toHaveAttribute('href', '/positions?accounts=1');
+    expect(screen.getByRole('link', { name: /Positions/ })).toHaveAttribute('href', '/positions?accounts=1');
+    expect(screen.getByRole('link', { name: /Trades/ })).toHaveAttribute('href', '/trades?accounts=1');
+    expect(screen.getByRole('link', { name: /Securities/ })).toHaveAttribute('href', '/securities?accounts=1');
+    expect(screen.getByRole('link', { name: /Costs/ })).toHaveAttribute('href', '/costs?accounts=1');
+    expect(screen.getByRole('link', { name: /Cash Mgmt/ })).toHaveAttribute('href', '/cash?accounts=1');
     expect(screen.getByRole('link', { name: /Import/ })).toBeInTheDocument();
-    expect(screen.getByText('Trades')).toBeInTheDocument();
     expect(screen.getByTitle('Planned for Milestone 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /theme/ })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText(/Cannot reach/)).not.toBeInTheDocument());

@@ -1,9 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, type RouteObject } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { CashMgmtPage } from './pages/CashMgmtPage';
+import { CostsPage } from './pages/CostsPage';
 import { ImportPage } from './pages/ImportPage';
 import { LedgerPage } from './pages/LedgerPage';
 import { PositionsPage } from './pages/PositionsPage';
+import { SecuritiesPage } from './pages/SecuritiesPage';
+import { TradesPage } from './pages/TradesPage';
 import { AccountScopeProvider, useAccountScope } from './state/accountScope';
 import { ThemeProvider } from './state/theme';
 
@@ -42,7 +46,11 @@ const routes: RouteObject[] = [
       { index: true, Component: HomeRedirect },
       { path: 'import', Component: ImportPage },
       { path: 'ledger', Component: LedgerPage },
+      { path: 'trades', Component: TradesPage },
       { path: 'positions', Component: PositionsPage },
+      { path: 'securities', Component: SecuritiesPage },
+      { path: 'costs', Component: CostsPage },
+      { path: 'cash', Component: CashMgmtPage },
       { path: '*', Component: HomeRedirect },
     ],
   },

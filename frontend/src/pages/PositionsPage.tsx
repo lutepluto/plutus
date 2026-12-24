@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { fetchPositions, type HoldingItem } from '../api/client';
 import { KpiCard } from '../components/KpiCard';
+import { OpeningLotsEditor } from '../components/OpeningLotsEditor';
 import { useAccountScope } from '../state/accountScope';
 import { formatMoney, formatNumber, formatSignedMoney, pnlColorClass } from '../utils/format';
 
@@ -251,6 +252,8 @@ export function PositionsPage() {
           </table>
         </div>
       </div>
+
+      <OpeningLotsEditor />
     </div>
   );
 }

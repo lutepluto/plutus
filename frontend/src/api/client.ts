@@ -336,3 +336,352 @@ export async function fetchPositions(accounts?: string, batchId?: number): Promi
   const res = await fetch(`/api/positions${qs ? `?${qs}` : ''}`);
   return handleResponse<PositionsResponse>(res);
 }
+
+// --- Milestone 2: Opening Lots & Core Analytics ---
+
+export interface OpeningLotItem {
+  id: number;
+  account_id: number;
+  account_no: string;
+  masked_account_no: string | null;
+  holder_name: string;
+  masked_holder_name: string;
+  account_label: string | null;
+  code: string;
+  name: string;
+  market: string;
+  qty: string;
+  cost_price: string;
+  cost_value: string;
+  as_of: string;
+  source: 'implied' | 'manual';
+}
+
+export interface OpeningLotUpsertPayload {
+  id?: number;
+  account_id: number;
+  code: string;
+  name?: string | null;
+  market?: string | null;
+  qty: string;
+  cost_price: string;
+  as_of: string;
+}
+
+export interface AnalyticsFilterParams {
+  accounts?: string;
+  from?: string;
+  to?: string;
+  code?: string;
+  sort_by?: string;
+  sort_dir?: 'asc' | 'desc';
+  limit?: number;
+  offset?: number;
+}
+
+export interface AnalyticsSummaryKpis {
+  trade_count: number;
+  win_count: number;
+  loss_count: number;
+  breakeven_count: number;
+  win_rate: string;
+  gross_pnl: string;
+  total_fees: string;
+  net_pnl: string;
+  avg_win: string;
+  avg_loss: string;
+  payoff_ratio: string | null;
+  profit_factor: string | null;
+  expectancy: string;
+  largest_win: string;
+  largest_loss: string;
+  max_losing_streak: number;
+  max_winning_streak: number;
+  avg_holding_days: number;
+  median_holding_days: number;
+  avg_win_holding_days: number;
+  avg_loss_holding_days: number;
+  estimated_basis_count: number;
+}
+
+export interface PnlHistogramBucket {
+  label: string;
+  min: number;
+  max: number;
+  count: number;
+  is_positive: boolean;
+}
+
+export interface HoldingDistributionBucket {
+  bucket: string;
+  count: number;
+  net_pnl: string;
+  win_rate: string;
+}
+
+export interface HoldVsReturnPoint {
+  id: string;
+  account_id: number;
+  code: string;
+  name: string;
+  entry_date: string;
+  exit_date: string;
+  holding_days: number;
+  return_pct: number;
+  net_pnl: number;
+  qty: number;
+}
+
+export interface PeriodPnlItem {
+  period: string;
+  trade_count: number;
+  win_count: number;
+  loss_count: number;
+  win_rate: string;
+  gross_pnl: string;
+  fees: string;
+  net_pnl: string;
+}
+
+export interface AnalyticsSummaryResponse {
+  kpis: AnalyticsSummaryKpis;
+  pnl_histogram: PnlHistogramBucket[];
+  holding_distribution: HoldingDistributionBucket[];
+  hold_vs_return: HoldVsReturnPoint[];
+  by_month: PeriodPnlItem[];
+  by_year: PeriodPnlItem[];
+}
+
+export interface RoundTripItem {
+  id: string;
+  account_id: number;
+  account_no: string;
+  masked_account_no: string | null;
+  holder_name: string;
+  masked_holder_name: string;
+  account_label: string | null;
+  code: string;
+  name: string;
+  market: string;
+  entry_date: string;
+  exit_date: string;
+  qty: string;
+  avg_buy_price: string;
+  avg_sell_price: string;
+  buy_value: string;
+  sell_value: string;
+  gross_pnl: string;
+  fees: string;
+  net_pnl: string;
+  return_pct: string;
+  holding_days: number;
+  basis_estimated: boolean;
+  lot_count: number;
+}
+
+export interface RoundTripsResponse {
+  total: number;
+  offset: number;
+  limit: number;
+  items: RoundTripItem[];
+}
+
+export interface SecurityScorecardItem {
+  code: string;
+  name: string;
+  market: string;
+  trade_count: number;
+  win_count: number;
+  loss_count: number;
+  win_rate: string;
+  gross_pnl: string;
+  fees: string;
+  net_pnl: string;
+  dividends: string;
+  taxes: string;
+  total_pnl: string;
+  buy_value: string;
+  sell_value: string;
+  avg_holding_days: number;
+  largest_win: string;
+  largest_loss: string;
+  open_qty: string;
+  basis_estimated: boolean;
+}
+
+export interface BySecurityResponse {
+  summary: {
+    security_count: number;
+    profitable_count: number;
+    losing_count: number;
+    total_net_pnl: string;
+    total_dividends: string;
+  };
+  items: SecurityScorecardItem[];
+}
+
+export interface CostsResponse {
+  summary: {
+    total_fees: string;
+    commission: string;
+    stamp_tax: string;
+    transfer_fee: string;
+    turnover: string;
+    trade_fill_count: number;
+    fee_pct_of_turnover: string;
+    fee_bps_of_turnover: string;
+    effective_comm_rate_bps: string;
+    gross_pnl: string;
+    fee_pct_of_gross_pnl: string | null;
+    min_commission_hits: number;
+    min_commission_hit_rate: string;
+    min_commission_total_fee: string;
+    min_commission_avg_trade: string;
+    repo_fees: string;
+    repo_fee_count: number;
+  };
+  by_month: Array<{
+    period: string;
+    commission: string;
+    stamp_tax: string;
+    transfer_fee: string;
+    total_fees: string;
+    turnover: string;
+    fill_count: number;
+  }>;
+  by_security: Array<{
+    code: string;
+    name: string;
+    market: string;
+    fill_count: number;
+    commission: string;
+    stamp_tax: string;
+    transfer_fee: string;
+    total_fees: string;
+    turnover: string;
+    fee_bps: string;
+    min_comm_hits: number;
+  }>;
+}
+
+export interface RepoPairItem {
+  account_id: number;
+  account_no: string;
+  masked_account_no: string | null;
+  holder_name: string;
+  masked_holder_name: string;
+  account_label: string | null;
+  code: string;
+  name: string;
+  lend_date: string;
+  return_date: string;
+  principal: string;
+  rate_pct: string;
+  days: number;
+  gross_interest: string;
+  fee: string;
+  net_income: string;
+  unpaired: boolean;
+}
+
+export interface RepoAnalyticsResponse {
+  summary: {
+    trade_count: number;
+    gross_interest: string;
+    total_fees: string;
+    net_income: string;
+    interest_income: string;
+    total_cash_mgmt_income: string;
+    total_principal: string;
+    capital_days: string;
+    annualized_yield: string;
+    avg_rate_pct: string;
+    avg_idle_cash: string;
+    avg_repo_deployed: string;
+    cash_utilization_pct: string;
+  };
+  by_month: Array<{
+    period: string;
+    trade_count: number;
+    principal: string;
+    gross_interest: string;
+    fees: string;
+    net_income: string;
+    annualized_yield: string;
+  }>;
+  idle_cash_timeline: Array<{
+    date: string;
+    idle_cash: string;
+    repo_deployed: string;
+    total_liquid: string;
+  }>;
+  pairs: RepoPairItem[];
+}
+
+function buildAnalyticsQuery(params: AnalyticsFilterParams): string {
+  const sp = new URLSearchParams();
+  if (params.accounts) sp.set('accounts', params.accounts);
+  if (params.from) sp.set('from', params.from);
+  if (params.to) sp.set('to', params.to);
+  if (params.code) sp.set('code', params.code);
+  if (params.sort_by) sp.set('sort_by', params.sort_by);
+  if (params.sort_dir) sp.set('sort_dir', params.sort_dir);
+  if (params.limit !== undefined) sp.set('limit', String(params.limit));
+  if (params.offset !== undefined) sp.set('offset', String(params.offset));
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+export async function fetchOpeningLots(accounts?: string): Promise<OpeningLotItem[]> {
+  const qs = accounts ? `?accounts=${encodeURIComponent(accounts)}` : '';
+  const res = await fetch(`/api/opening-lots${qs}`);
+  return handleResponse<OpeningLotItem[]>(res);
+}
+
+export async function upsertOpeningLot(payload: OpeningLotUpsertPayload): Promise<OpeningLotItem> {
+  const res = await fetch('/api/opening-lots', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<OpeningLotItem>(res);
+}
+
+export async function deleteOpeningLot(lotId: number): Promise<{ deleted_id: number }> {
+  const res = await fetch(`/api/opening-lots/${lotId}`, { method: 'DELETE' });
+  return handleResponse<{ deleted_id: number }>(res);
+}
+
+export async function recomputeOpeningLots(accounts?: string, overwriteManual = false): Promise<OpeningLotItem[]> {
+  const sp = new URLSearchParams();
+  if (accounts) sp.set('accounts', accounts);
+  if (overwriteManual) sp.set('overwrite_manual', 'true');
+  const qs = sp.toString();
+  const res = await fetch(`/api/opening-lots/recompute${qs ? `?${qs}` : ''}`, { method: 'POST' });
+  return handleResponse<OpeningLotItem[]>(res);
+}
+
+export async function fetchAnalyticsSummary(params: AnalyticsFilterParams): Promise<AnalyticsSummaryResponse> {
+  const res = await fetch(`/api/analytics/summary${buildAnalyticsQuery(params)}`);
+  return handleResponse<AnalyticsSummaryResponse>(res);
+}
+
+export async function fetchAnalyticsRoundTrips(params: AnalyticsFilterParams): Promise<RoundTripsResponse> {
+  const res = await fetch(`/api/analytics/roundtrips${buildAnalyticsQuery(params)}`);
+  return handleResponse<RoundTripsResponse>(res);
+}
+
+export async function fetchAnalyticsBySecurity(params: AnalyticsFilterParams): Promise<BySecurityResponse> {
+  const res = await fetch(`/api/analytics/by-security${buildAnalyticsQuery(params)}`);
+  return handleResponse<BySecurityResponse>(res);
+}
+
+export async function fetchAnalyticsCosts(params: AnalyticsFilterParams): Promise<CostsResponse> {
+  const res = await fetch(`/api/analytics/costs${buildAnalyticsQuery(params)}`);
+  return handleResponse<CostsResponse>(res);
+}
+
+export async function fetchAnalyticsRepo(params: AnalyticsFilterParams): Promise<RepoAnalyticsResponse> {
+  const res = await fetch(`/api/analytics/repo${buildAnalyticsQuery(params)}`);
+  return handleResponse<RepoAnalyticsResponse>(res);
+}

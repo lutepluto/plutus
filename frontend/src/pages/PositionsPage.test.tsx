@@ -95,7 +95,7 @@ describe('PositionsPage', () => {
   });
 
   it('shows loading state while positions are pending', async () => {
-    const base = mockApi({ 'GET /api/accounts': [makeAccount()] });
+    const base = mockApi({ 'GET /api/accounts': [makeAccount()], 'GET /api/opening-lots': [] });
     vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
       String(input).startsWith('/api/positions') ? new Promise<Response>(() => {}) : base(input, init)
     );
@@ -108,6 +108,7 @@ describe('PositionsPage', () => {
     const fetchMock = mockApi({
       'GET /api/accounts': [makeAccount()],
       'GET /api/positions': makePositions(),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />);
 
@@ -146,6 +147,7 @@ describe('PositionsPage', () => {
         items: [],
         summary: { holding_count: 0, total_market_value: '0', total_unrealized_pnl: '0' },
       }),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />);
     expect(await screen.findByText(/0 positions held in the selected statement snapshot/)).toBeInTheDocument();
@@ -159,6 +161,7 @@ describe('PositionsPage', () => {
       'GET /api/positions': makePositions({
         batches: [makeBatch({ total_assets_rmb: undefined, cash_balance_rmb: undefined })],
       }),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />);
     expect(await screen.findByText('Moutai')).toBeInTheDocument();
@@ -169,6 +172,7 @@ describe('PositionsPage', () => {
     mockApi({
       'GET /api/accounts': [makeAccount()],
       'GET /api/positions': apiError(500, 'boom'),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />);
     expect(await screen.findByText(/0 positions held/)).toBeInTheDocument();
@@ -179,10 +183,11 @@ describe('PositionsPage', () => {
     const fetchMock = mockApi({
       'GET /api/accounts': [makeAccount(), makeAccount({ id: 2, account_no: '999', masked_account_no: '99*' })],
       'GET /api/positions': makePositions({ items: [makeItem()] }),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />, { route: '/?accounts=1,2' });
     expect(await screen.findByText('Moutai')).toBeInTheDocument();
-    expect(screen.getByText('Account')).toBeInTheDocument();
+    expect(screen.getAllByText('Account').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('A** (12****90)')).toBeInTheDocument();
     const url = String(fetchMock.mock.calls.find(c => String(c[0]).startsWith('/api/positions'))?.[0]);
     expect(url).toContain('accounts=1%2C2');
@@ -193,6 +198,7 @@ describe('PositionsPage', () => {
     const fetchMock = mockApi({
       'GET /api/accounts': [makeAccount()],
       'GET /api/positions': makePositions(),
+      'GET /api/opening-lots': [],
     });
     renderWithProviders(<PositionsPage />);
     await screen.findByText('Moutai');

@@ -1,5 +1,16 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AlertTriangle, Briefcase, FileUp, ListOrdered, RefreshCw, TrendingUp } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  BarChart3,
+  Briefcase,
+  Coins,
+  FileUp,
+  ListOrdered,
+  Receipt,
+  RefreshCw,
+  TrendingUp,
+} from 'lucide-react';
 import { useAccountScope } from '../state/accountScope';
 import { AccountPicker } from './AccountPicker';
 import { ThemeToggle } from './ThemeToggle';
@@ -7,13 +18,15 @@ import { ThemeToggle } from './ThemeToggle';
 const NAV_ITEMS = [
   { to: '/import', label: 'Import', icon: FileUp },
   { to: '/ledger', label: 'Ledger', icon: ListOrdered },
-  { to: '/positions', label: 'Holdings', icon: Briefcase },
+  { to: '/trades', label: 'Trades', icon: ArrowLeftRight },
+  { to: '/positions', label: 'Positions', icon: Briefcase },
+  { to: '/securities', label: 'Securities', icon: BarChart3 },
+  { to: '/costs', label: 'Costs', icon: Receipt },
+  { to: '/cash', label: 'Cash Mgmt', icon: Coins },
 ];
 
 const UPCOMING_ITEMS = [
-  { label: 'Trades', milestone: 'M2' },
-  { label: 'Costs & Cash', milestone: 'M2' },
-  { label: 'Dashboard & K-Line', milestone: 'M3' },
+  { label: 'K-Line', milestone: 'M3' },
   { label: 'Behavior', milestone: 'M4' },
 ];
 
@@ -36,7 +49,7 @@ export function Layout() {
               </div>
               <span>Plutus</span>
               <span className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:border-transparent dark:text-slate-400">
-                M1
+                M2
               </span>
             </NavLink>
 

@@ -2,13 +2,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   commitImport,
   deleteImportBatch,
+  deleteOpeningLot,
   fetchAccounts,
+  fetchAnalyticsBySecurity,
+  fetchAnalyticsCosts,
+  fetchAnalyticsRepo,
+  fetchAnalyticsRoundTrips,
+  fetchAnalyticsSummary,
   fetchImportBatches,
   fetchLedger,
+  fetchOpeningLots,
   fetchPositions,
   getLedgerCsvUrl,
   patchAccountLabel,
+  recomputeOpeningLots,
   uploadImportPreview,
+  upsertOpeningLot,
 } from './client';
 
 function mockFetch(body: unknown, init: { status?: number; plutus?: boolean } = {}) {
@@ -150,5 +159,60 @@ describe('API client', () => {
     const [url, init] = fn.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/imports/a%2Fb/commit');
     expect(JSON.parse(init.body as string)).toEqual({ allow_errors: true });
+  });
+
+  it('calls opening-lots CRUD endpoints', async () => {
+    const fn = mockFetch([]);
+    await fetchOpeningLots();
+    await fetchOpeningLots('1,2');
+    expect(fn.mock.calls[0][0]).toBe('/api/opening-lots');
+    expect(fn.mock.calls[1][0]).toBe('/api/opening-lots?accounts=1%2C2');
+
+    await upsertOpeningLot({
+      account_id: 1,
+      code: '002851',
+      qty: '100',
+      cost_price: '70',
+      as_of: '2026-01-01',
+    });
+    expect(fn.mock.calls[2][0]).toBe('/api/opening-lots');
+    expect((fn.mock.calls[2][1] as RequestInit).method).toBe('PUT');
+
+    await deleteOpeningLot(9);
+    expect(fn.mock.calls[3]).toEqual(['/api/opening-lots/9', { method: 'DELETE' }]);
+
+    await recomputeOpeningLots();
+    await recomputeOpeningLots('1', true);
+    expect(fn.mock.calls[4]).toEqual(['/api/opening-lots/recompute', { method: 'POST' }]);
+    expect(fn.mock.calls[5]).toEqual([
+      '/api/opening-lots/recompute?accounts=1&overwrite_manual=true',
+      { method: 'POST' },
+    ]);
+  });
+
+  it('calls Milestone 2 analytics endpoints with filters', async () => {
+    const fn = mockFetch({});
+    await fetchAnalyticsSummary({});
+    await fetchAnalyticsSummary({ accounts: '1', from: '2026-01-01', to: '2026-06-01' });
+    await fetchAnalyticsRoundTrips({
+      accounts: '1',
+      code: '002851',
+      sort_by: 'net_pnl',
+      sort_dir: 'desc',
+      limit: 50,
+      offset: 0,
+    });
+    await fetchAnalyticsBySecurity({ accounts: '1' });
+    await fetchAnalyticsCosts({ accounts: '1' });
+    await fetchAnalyticsRepo({ accounts: '1' });
+
+    expect(fn.mock.calls[0][0]).toBe('/api/analytics/summary');
+    expect(fn.mock.calls[1][0]).toBe('/api/analytics/summary?accounts=1&from=2026-01-01&to=2026-06-01');
+    expect(fn.mock.calls[2][0]).toBe(
+      '/api/analytics/roundtrips?accounts=1&code=002851&sort_by=net_pnl&sort_dir=desc&limit=50&offset=0'
+    );
+    expect(fn.mock.calls[3][0]).toBe('/api/analytics/by-security?accounts=1');
+    expect(fn.mock.calls[4][0]).toBe('/api/analytics/costs?accounts=1');
+    expect(fn.mock.calls[5][0]).toBe('/api/analytics/repo?accounts=1');
   });
 });
