@@ -685,3 +685,295 @@ export async function fetchAnalyticsRepo(params: AnalyticsFilterParams): Promise
   const res = await fetch(`/api/analytics/repo${buildAnalyticsQuery(params)}`);
   return handleResponse<RepoAnalyticsResponse>(res);
 }
+
+// --- Milestone 3: Market Data, K-Line, Equity & Sectors ---
+
+export interface EquityPoint {
+  date: string;
+  equity: string;
+  cash: string;
+  market_value: string;
+  external_flow: string;
+  net_deposits: string;
+  daily_pnl: string;
+  daily_return_pct: number;
+  cumulative_return_pct: number;
+  drawdown_pct: number;
+}
+
+export interface MonthlyPnlItem {
+  period: string;
+  year: number;
+  month: number;
+  pnl: string;
+  return_pct: number;
+}
+
+export interface EquityResponse {
+  summary: {
+    start_date: string | null;
+    end_date: string | null;
+    latest_equity: string;
+    latest_cash: string;
+    latest_market_value: string;
+    total_deposits: string;
+    total_withdrawals: string;
+    net_deposited: string;
+    total_pnl: string;
+    twr_pct: number;
+    max_drawdown_pct: number;
+    max_drawdown_peak_date: string | null;
+    max_drawdown_trough_date: string | null;
+    valuation_coverage_pct: number;
+    unpriced_codes: string[];
+  };
+  series: EquityPoint[];
+  monthly_pnl: MonthlyPnlItem[];
+}
+
+export interface SectorItem {
+  sector: string;
+  security_count: number;
+  trade_count: number;
+  win_count: number;
+  loss_count: number;
+  win_rate: string;
+  gross_pnl: string;
+  fees: string;
+  net_pnl: string;
+  dividends: string;
+  total_pnl: string;
+  open_market_value: string;
+  exposure_pct: string;
+  codes: string[];
+}
+
+export interface BySectorResponse {
+  summary: {
+    sector_count: number;
+    profitable_count: number;
+    losing_count: number;
+    total_net_pnl: string;
+    total_open_market_value: string;
+  };
+  items: SectorItem[];
+}
+
+export interface SecurityInfo {
+  code: string;
+  name: string;
+  market: string;
+  type: string;
+  industry: string | null;
+  currency: string;
+  bar_count: number;
+  first_bar_date: string | null;
+  last_bar_date: string | null;
+  latest_close: string | null;
+  is_stale: boolean;
+}
+
+export interface SecurityDetailStats {
+  trade_count: number;
+  win_count: number;
+  loss_count: number;
+  win_rate: string;
+  gross_pnl: string;
+  fees: string;
+  net_pnl: string;
+  avg_holding_days: number;
+  open_qty: string;
+  avg_open_cost: string | null;
+}
+
+export interface SecurityPerAccountStat {
+  account_id: number;
+  account_no: string;
+  masked_account_no: string;
+  holder_name: string;
+  masked_holder_name: string;
+  account_label: string | null;
+  trade_count: number;
+  win_rate: string;
+  net_pnl: string;
+  fees: string;
+  open_qty: string;
+}
+
+export interface SecurityDetailResponse {
+  security: SecurityInfo;
+  stats: SecurityDetailStats;
+  per_account: SecurityPerAccountStat[];
+}
+
+export interface PriceBarItem {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  amount: number;
+  currency: string;
+  adj_factor: number;
+}
+
+export interface SecurityBarsResponse {
+  code: string;
+  adjust: 'none' | 'qfq';
+  currency: string;
+  bar_count: number;
+  last_bar_date: string | null;
+  is_stale: boolean;
+  bars: PriceBarItem[];
+}
+
+export interface SecurityFillItem {
+  id: number;
+  account_id: number;
+  account_no: string;
+  masked_account_no: string;
+  holder_name: string;
+  masked_holder_name: string;
+  account_label: string | null;
+  date: string;
+  seq: number;
+  side: 'BUY' | 'SELL';
+  qty: string;
+  price_exec: string;
+  price_plot: number;
+  currency_exec: string;
+  exec_value: string;
+  amount_cny: string;
+  fee: string;
+  stamp_tax: string;
+  transfer_fee: string;
+  total_fee: string;
+  day_range_pct: number | null;
+  realized_pnl: string | null;
+}
+
+export interface TradeMarkerItem {
+  date: string;
+  side: 'B' | 'S';
+  account_id: number;
+  account_label: string | null;
+  masked_holder_name: string;
+  total_qty: string;
+  avg_price_exec: string;
+  price_plot: number;
+  currency_exec: string;
+  exec_value: string;
+  label: string;
+  fill_count: number;
+  fills: SecurityFillItem[];
+}
+
+export interface AvgCostPoint {
+  date: string;
+  qty: string;
+  avg_cost: number;
+  avg_cost_plot: number;
+}
+
+export interface HoldingPeriodBand {
+  id: string;
+  account_id: number;
+  start_date: string;
+  end_date: string;
+  is_win: boolean;
+  net_pnl: string;
+  return_pct: string;
+}
+
+export interface SecurityTradesResponse {
+  code: string;
+  adjust: 'none' | 'qfq';
+  fills: SecurityFillItem[];
+  markers: TradeMarkerItem[];
+  round_trips: RoundTripItem[];
+  avg_cost_series: AvgCostPoint[];
+  holding_periods: HoldingPeriodBand[];
+}
+
+export interface MarketRefreshJob {
+  job_id: string;
+  status: 'idle' | 'running' | 'completed' | 'failed';
+  started_at: string | null;
+  finished_at: string | null;
+  total_codes: number;
+  completed_codes: number;
+  bars_upserted: number;
+  fx_upserted: number;
+  hk_prices_recovered: number;
+  errors: Record<string, string>;
+}
+
+export interface MarketStatusResponse {
+  security_count: number;
+  cached_security_count: number;
+  total_bars: number;
+  latest_bar_date: string | null;
+  fx_rate_count: number;
+  latest_fx_date: string | null;
+  missing_codes: string[];
+  stale_codes: string[];
+  latest_job: MarketRefreshJob | null;
+}
+
+export async function fetchAnalyticsEquity(params: AnalyticsFilterParams): Promise<EquityResponse> {
+  const res = await fetch(`/api/analytics/equity${buildAnalyticsQuery(params)}`);
+  return handleResponse<EquityResponse>(res);
+}
+
+export async function fetchAnalyticsBySector(params: AnalyticsFilterParams): Promise<BySectorResponse> {
+  const res = await fetch(`/api/analytics/by-sector${buildAnalyticsQuery(params)}`);
+  return handleResponse<BySectorResponse>(res);
+}
+
+export async function fetchSecurityDetail(code: string, accounts?: string): Promise<SecurityDetailResponse> {
+  const qs = accounts ? `?accounts=${encodeURIComponent(accounts)}` : '';
+  const res = await fetch(`/api/securities/${encodeURIComponent(code)}${qs}`);
+  return handleResponse<SecurityDetailResponse>(res);
+}
+
+export async function fetchSecurityBars(
+  code: string,
+  params: { adjust?: 'none' | 'qfq'; from?: string; to?: string } = {}
+): Promise<SecurityBarsResponse> {
+  const sp = new URLSearchParams();
+  if (params.adjust) sp.set('adjust', params.adjust);
+  if (params.from) sp.set('from', params.from);
+  if (params.to) sp.set('to', params.to);
+  const qs = sp.toString();
+  const res = await fetch(`/api/securities/${encodeURIComponent(code)}/bars${qs ? `?${qs}` : ''}`);
+  return handleResponse<SecurityBarsResponse>(res);
+}
+
+export async function fetchSecurityTrades(
+  code: string,
+  params: { accounts?: string; adjust?: 'none' | 'qfq' } = {}
+): Promise<SecurityTradesResponse> {
+  const sp = new URLSearchParams();
+  if (params.accounts) sp.set('accounts', params.accounts);
+  if (params.adjust) sp.set('adjust', params.adjust);
+  const qs = sp.toString();
+  const res = await fetch(`/api/securities/${encodeURIComponent(code)}/trades${qs ? `?${qs}` : ''}`);
+  return handleResponse<SecurityTradesResponse>(res);
+}
+
+export async function triggerMarketRefresh(
+  payload: { codes?: string[]; force?: boolean; sync?: boolean } = {}
+): Promise<MarketRefreshJob> {
+  const res = await fetch('/api/market/refresh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<MarketRefreshJob>(res);
+}
+
+export async function fetchMarketStatus(): Promise<MarketStatusResponse> {
+  const res = await fetch('/api/market/status');
+  return handleResponse<MarketStatusResponse>(res);
+}

@@ -4,18 +4,25 @@ import {
   deleteImportBatch,
   deleteOpeningLot,
   fetchAccounts,
+  fetchAnalyticsBySector,
   fetchAnalyticsBySecurity,
   fetchAnalyticsCosts,
+  fetchAnalyticsEquity,
   fetchAnalyticsRepo,
   fetchAnalyticsRoundTrips,
   fetchAnalyticsSummary,
   fetchImportBatches,
   fetchLedger,
+  fetchMarketStatus,
   fetchOpeningLots,
   fetchPositions,
+  fetchSecurityBars,
+  fetchSecurityDetail,
+  fetchSecurityTrades,
   getLedgerCsvUrl,
   patchAccountLabel,
   recomputeOpeningLots,
+  triggerMarketRefresh,
   uploadImportPreview,
   upsertOpeningLot,
 } from './client';
@@ -214,5 +221,32 @@ describe('API client', () => {
     expect(fn.mock.calls[3][0]).toBe('/api/analytics/by-security?accounts=1');
     expect(fn.mock.calls[4][0]).toBe('/api/analytics/costs?accounts=1');
     expect(fn.mock.calls[5][0]).toBe('/api/analytics/repo?accounts=1');
+  });
+
+  it('calls Milestone 3 equity, sector, security, and market endpoints', async () => {
+    const fn = mockFetch({});
+    await fetchAnalyticsEquity({ accounts: '1' });
+    await fetchAnalyticsBySector({ accounts: '1' });
+    await fetchSecurityDetail('002851');
+    await fetchSecurityDetail('002851', '1,2');
+    await fetchSecurityBars('002851');
+    await fetchSecurityBars('002851', { adjust: 'qfq', from: '2025-01-01', to: '2025-12-31' });
+    await fetchSecurityTrades('002851');
+    await fetchSecurityTrades('002851', { accounts: '1', adjust: 'qfq' });
+    await triggerMarketRefresh();
+    await triggerMarketRefresh({ codes: ['002851'], sync: true });
+    await fetchMarketStatus();
+
+    expect(fn.mock.calls[0][0]).toBe('/api/analytics/equity?accounts=1');
+    expect(fn.mock.calls[1][0]).toBe('/api/analytics/by-sector?accounts=1');
+    expect(fn.mock.calls[2][0]).toBe('/api/securities/002851');
+    expect(fn.mock.calls[3][0]).toBe('/api/securities/002851?accounts=1%2C2');
+    expect(fn.mock.calls[4][0]).toBe('/api/securities/002851/bars');
+    expect(fn.mock.calls[5][0]).toBe('/api/securities/002851/bars?adjust=qfq&from=2025-01-01&to=2025-12-31');
+    expect(fn.mock.calls[6][0]).toBe('/api/securities/002851/trades');
+    expect(fn.mock.calls[7][0]).toBe('/api/securities/002851/trades?accounts=1&adjust=qfq');
+    expect(fn.mock.calls[8][0]).toBe('/api/market/refresh');
+    expect((fn.mock.calls[9][1] as RequestInit).method).toBe('POST');
+    expect(fn.mock.calls[10][0]).toBe('/api/market/status');
   });
 });

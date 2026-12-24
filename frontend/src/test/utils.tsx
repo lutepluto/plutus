@@ -83,16 +83,23 @@ export function mockMatchMedia(prefersDark = false) {
 /** Render with Theme + QueryClient + Data Router + AccountScope providers. */
 export function renderWithProviders(
   ui: ReactElement,
-  { route = '/', children }: { route?: string; children?: RouteObject[] } = {}
+  { route = '/', path, children }: { route?: string; path?: string; children?: RouteObject[] } = {}
 ) {
   mockMatchMedia(false);
   const router = createMemoryRouter(
-    [
-      {
-        element: <AccountScopeProvider>{ui}</AccountScopeProvider>,
-        children: children ?? [{ path: '*', element: null }],
-      },
-    ],
+    path
+      ? [
+          {
+            element: <AccountScopeProvider>{ui}</AccountScopeProvider>,
+            path,
+          },
+        ]
+      : [
+          {
+            element: <AccountScopeProvider>{ui}</AccountScopeProvider>,
+            children: children ?? [{ path: '*', element: null }],
+          },
+        ],
     { initialEntries: [route] }
   );
   return render(

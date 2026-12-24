@@ -151,6 +151,7 @@ export function LedgerPage() {
           cell: info => {
             const item = info.row.original;
             if (!item.code) return <span className="text-slate-400 dark:text-slate-600">—</span>;
+            const isRepo = item.code.startsWith('204') || item.code.startsWith('1318');
             return (
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 {item.market && (
@@ -158,8 +159,20 @@ export function LedgerPage() {
                     {item.market}
                   </span>
                 )}
-                <span className="font-mono text-slate-800 dark:text-slate-200">{item.code}</span>
-                <span className="text-slate-600 dark:text-slate-300">{item.name}</span>
+                {isRepo ? (
+                  <>
+                    <span className="font-mono text-slate-800 dark:text-slate-200">{item.code}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{item.name}</span>
+                  </>
+                ) : (
+                  <Link
+                    to={`/securities/${encodeURIComponent(item.code)}`}
+                    className="inline-flex items-center gap-1.5 text-sky-700 hover:underline dark:text-sky-400"
+                  >
+                    <span className="font-mono">{item.code}</span>
+                    <span>{item.name}</span>
+                  </Link>
+                )}
               </div>
             );
           },

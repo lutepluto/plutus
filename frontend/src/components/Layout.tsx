@@ -6,6 +6,7 @@ import {
   Briefcase,
   Coins,
   FileUp,
+  LayoutDashboard,
   ListOrdered,
   Receipt,
   RefreshCw,
@@ -16,6 +17,7 @@ import { AccountPicker } from './AccountPicker';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV_ITEMS = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/import', label: 'Import', icon: FileUp },
   { to: '/ledger', label: 'Ledger', icon: ListOrdered },
   { to: '/trades', label: 'Trades', icon: ArrowLeftRight },
@@ -25,10 +27,7 @@ const NAV_ITEMS = [
   { to: '/cash', label: 'Cash Mgmt', icon: Coins },
 ];
 
-const UPCOMING_ITEMS = [
-  { label: 'K-Line', milestone: 'M3' },
-  { label: 'Behavior', milestone: 'M4' },
-];
+const UPCOMING_ITEMS = [{ label: 'Behavior', milestone: 'M4' }];
 
 export function Layout() {
   const location = useLocation();
@@ -41,7 +40,7 @@ export function Layout() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <NavLink
-              to={`/ledger${search}`}
+              to={`/dashboard${search}`}
               className="flex items-center gap-2 font-semibold tracking-tight text-slate-900 dark:text-slate-100"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:bg-sky-500/15 dark:border-sky-500/30 dark:text-sky-400">
@@ -49,7 +48,7 @@ export function Layout() {
               </div>
               <span>Plutus</span>
               <span className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:border-transparent dark:text-slate-400">
-                M2
+                M3
               </span>
             </NavLink>
 

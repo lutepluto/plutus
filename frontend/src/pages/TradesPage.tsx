@@ -160,8 +160,13 @@ export function TradesPage() {
         header: 'Security',
         cell: info => (
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{info.getValue()}</span>
-            <span className="font-medium text-slate-900 dark:text-slate-100">{info.row.original.name}</span>
+            <Link
+              to={`/securities/${encodeURIComponent(info.getValue())}`}
+              className="inline-flex items-center gap-1.5 hover:underline text-sky-700 dark:text-sky-400"
+            >
+              <span className="font-mono text-xs">{info.getValue()}</span>
+              <span className="font-medium">{info.row.original.name}</span>
+            </Link>
             {info.row.original.basis_estimated && (
               <span
                 title="Opening cost basis estimated from statement snapshot"

@@ -47,7 +47,17 @@ export function PositionsPage() {
       }),
       colHelper.accessor('code', {
         header: 'Code',
-        cell: info => <span className="font-mono text-slate-800 dark:text-slate-100">{info.getValue()}</span>,
+        cell: info =>
+          info.row.original.is_repo ? (
+            <span className="font-mono text-slate-800 dark:text-slate-100">{info.getValue()}</span>
+          ) : (
+            <Link
+              to={`/securities/${encodeURIComponent(info.getValue())}`}
+              className="font-mono text-sky-700 hover:underline dark:text-sky-400"
+            >
+              {info.getValue()}
+            </Link>
+          ),
       }),
       colHelper.accessor('name', {
         header: 'Security Name',
