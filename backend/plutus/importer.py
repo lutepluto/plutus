@@ -13,6 +13,7 @@ from typing import Any
 
 from sqlmodel import Session, delete, select
 
+from plutus.analytics.lots import sync_implied_opening_lots
 from plutus.config import Settings, get_settings
 from plutus.models import Account, CashFlow, CashFlowKind, HoldingSnapshot, ImportBatch
 from plutus.parsers import parse_statement
@@ -574,6 +575,8 @@ def commit_import(
             )
         )
 
+    session.flush()
+    sync_implied_opening_lots(session, account.id)
     session.commit()
 
     # Clean up consumed preview file
@@ -602,7 +605,10 @@ def rollback_import(session: Session, batch_id: int) -> dict[str, Any]:
     deleted_flows = cf_result.rowcount or 0
     deleted_holdings = hs_result.rowcount or 0
     source_file = batch.source_file
+    account_id = batch.account_id
     session.delete(batch)
+    session.flush()
+    sync_implied_opening_lots(session, account_id)
     session.commit()
 
     return {

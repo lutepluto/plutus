@@ -112,3 +112,17 @@ class HoldingSnapshot(SQLModel, table=True):
     price: Decimal = decimal_field()
     cost_price: Decimal = decimal_field()
     market_value: Decimal = decimal_field()
+
+
+class OpeningLot(SQLModel, table=True):
+    """Opening position lot prior to the earliest imported statement period."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    account_id: int = Field(foreign_key="account.id", index=True)
+    code: str = Field(index=True)
+    name: str | None = Field(default=None)
+    market: str | None = Field(default=None)
+    qty: Decimal = decimal_field()
+    cost_price: Decimal = decimal_field()
+    as_of: dt.date = Field(index=True)
+    source: str = Field(default="implied", index=True)  # "implied" | "manual"

@@ -10,9 +10,10 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 
 from plutus.api.accounts import router as accounts_router
+from plutus.api.analytics import router as analytics_router
 from plutus.api.imports import router as imports_router
 from plutus.api.ledger import router as ledger_router
-from plutus.api.positions import router as positions_router
+from plutus.api.positions import opening_lots_router, router as positions_router
 from plutus.config import get_settings
 from plutus.db import init_db
 
@@ -105,6 +106,8 @@ app.include_router(accounts_router)
 app.include_router(imports_router)
 app.include_router(ledger_router)
 app.include_router(positions_router)
+app.include_router(opening_lots_router)
+app.include_router(analytics_router)
 
 
 @app.get("/api/health")
