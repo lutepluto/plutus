@@ -44,7 +44,7 @@ export function AccountPicker() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
-  const selectedAccounts = accounts.filter((a) => selectedIds.includes(a.id));
+  const selectedAccounts = accounts.filter(a => selectedIds.includes(a.id));
 
   let triggerText = 'No accounts yet';
   if (selectedAccounts.length === 1) {
@@ -86,7 +86,7 @@ export function AccountPicker() {
         <button
           type="button"
           disabled={accounts.length === 0}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(v => !v)}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-800 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <Users className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
@@ -112,7 +112,7 @@ export function AccountPicker() {
             </div>
 
             <div className="space-y-1 max-h-72 overflow-y-auto">
-              {accounts.map((acct) => {
+              {accounts.map(acct => {
                 const checked = selectedIds.includes(acct.id);
                 const isEditing = editingId === acct.id;
 
@@ -130,10 +130,10 @@ export function AccountPicker() {
                         <input
                           type="text"
                           value={draftLabel}
-                          onChange={(e) => setDraftLabel(e.target.value)}
+                          onChange={e => setDraftLabel(e.target.value)}
                           placeholder="Custom label (e.g. Liu)"
                           autoFocus
-                          onKeyDown={(e) => {
+                          onKeyDown={e => {
                             if (e.key === 'Enter') saveEdit(acct.id);
                             if (e.key === 'Escape') setEditingId(null);
                           }}

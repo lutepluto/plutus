@@ -60,7 +60,7 @@ export function Layout() {
             </nav>
 
             <div className="hidden xl:flex items-center gap-2 border-l border-slate-200 dark:border-slate-800 pl-4">
-              {UPCOMING_ITEMS.map((item) => (
+              {UPCOMING_ITEMS.map(item => (
                 <span
                   key={item.label}
                   title={`Planned for Milestone ${item.milestone.slice(1)}`}

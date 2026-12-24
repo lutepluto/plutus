@@ -53,10 +53,10 @@ describe('ThemeProvider', () => {
   it('follows OS changes only when no explicit choice is saved', () => {
     const listeners = mockMatchMedia(false);
     const { result } = renderHook(() => useTheme(), { wrapper });
-    act(() => listeners.forEach((cb) => cb({ matches: true } as MediaQueryListEvent)));
+    act(() => listeners.forEach(cb => cb({ matches: true } as MediaQueryListEvent)));
     expect(result.current.theme).toBe('dark');
     act(() => result.current.setTheme('light'));
-    act(() => listeners.forEach((cb) => cb({ matches: true } as MediaQueryListEvent)));
+    act(() => listeners.forEach(cb => cb({ matches: true } as MediaQueryListEvent)));
     expect(result.current.theme).toBe('light');
   });
 
@@ -71,7 +71,7 @@ describe('ThemeProvider', () => {
   it('follows OS change back to light when nothing is saved', () => {
     const listeners = mockMatchMedia(true);
     const { result } = renderHook(() => useTheme(), { wrapper });
-    act(() => listeners.forEach((cb) => cb({ matches: false } as MediaQueryListEvent)));
+    act(() => listeners.forEach(cb => cb({ matches: false } as MediaQueryListEvent)));
     expect(result.current.theme).toBe('light');
   });
 

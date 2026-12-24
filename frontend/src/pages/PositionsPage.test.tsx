@@ -134,7 +134,7 @@ describe('PositionsPage', () => {
     expect(loss.className).toContain('text-emerald-600');
     expect(loss).toHaveTextContent('(-2.5%)');
 
-    const url = String(fetchMock.mock.calls.find((c) => String(c[0]).startsWith('/api/positions'))?.[0]);
+    const url = String(fetchMock.mock.calls.find(c => String(c[0]).startsWith('/api/positions'))?.[0]);
     expect(url).toBe('/api/positions?accounts=1');
   });
 
@@ -184,7 +184,7 @@ describe('PositionsPage', () => {
     expect(await screen.findByText('Moutai')).toBeInTheDocument();
     expect(screen.getByText('Account')).toBeInTheDocument();
     expect(screen.getByText('A** (12****90)')).toBeInTheDocument();
-    const url = String(fetchMock.mock.calls.find((c) => String(c[0]).startsWith('/api/positions'))?.[0]);
+    const url = String(fetchMock.mock.calls.find(c => String(c[0]).startsWith('/api/positions'))?.[0]);
     expect(url).toContain('accounts=1%2C2');
   });
 
@@ -202,7 +202,7 @@ describe('PositionsPage', () => {
 
     await user.selectOptions(select, '7');
     await waitFor(() =>
-      expect(fetchMock.mock.calls.some((c) => String(c[0]) === '/api/positions?accounts=1&batch_id=7')).toBe(true)
+      expect(fetchMock.mock.calls.some(c => String(c[0]) === '/api/positions?accounts=1&batch_id=7')).toBe(true)
     );
     expect(select).toHaveValue('7');
 

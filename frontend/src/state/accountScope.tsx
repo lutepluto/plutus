@@ -11,8 +11,8 @@ function parseIds(raw: string | null): number[] {
   if (!raw) return [];
   return raw
     .split(',')
-    .map((s) => Number.parseInt(s.trim(), 10))
-    .filter((n) => Number.isFinite(n) && n > 0);
+    .map(s => Number.parseInt(s.trim(), 10))
+    .filter(n => Number.isFinite(n) && n > 0);
 }
 
 export interface AccountScopeValue {
@@ -72,11 +72,11 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
 
   const selectedIds = useMemo(() => {
     if (accounts.length === 0) return [];
-    const validSet = new Set(accounts.map((a) => a.id));
-    const fromUrl = urlIds.filter((id) => validSet.has(id));
+    const validSet = new Set(accounts.map(a => a.id));
+    const fromUrl = urlIds.filter(id => validSet.has(id));
     if (fromUrl.length > 0) return fromUrl;
 
-    const fromStorage = parseIds(localStorage.getItem(STORAGE_ACCOUNTS_KEY)).filter((id) => validSet.has(id));
+    const fromStorage = parseIds(localStorage.getItem(STORAGE_ACCOUNTS_KEY)).filter(id => validSet.has(id));
     if (fromStorage.length > 0) return fromStorage;
 
     // Default to a single account (the first one)
@@ -90,7 +90,7 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(STORAGE_ACCOUNTS_KEY, unique.join(','));
       }
       setSearchParams(
-        (prev) => {
+        prev => {
           const next = new URLSearchParams(prev);
           if (unique.length > 0) {
             next.set('accounts', unique.join(','));
@@ -113,7 +113,7 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_ACCOUNTS_KEY, targetParam);
     if (currentParam !== targetParam) {
       setSearchParams(
-        (prev) => {
+        prev => {
           const next = new URLSearchParams(prev);
           next.set('accounts', targetParam);
           return next;
@@ -127,7 +127,7 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
     (id: number) => {
       if (selectedIds.includes(id)) {
         if (selectedIds.length === 1) return; // Keep at least 1 selected
-        writeSelection(selectedIds.filter((x) => x !== id));
+        writeSelection(selectedIds.filter(x => x !== id));
       } else {
         writeSelection([...selectedIds, id]);
       }
@@ -143,7 +143,7 @@ export function AccountScopeProvider({ children }: { children: ReactNode }) {
   );
 
   const selectAllAccounts = useCallback(() => {
-    writeSelection(accounts.map((a) => a.id));
+    writeSelection(accounts.map(a => a.id));
   }, [accounts, writeSelection]);
 
   const formatAccountShort = useCallback(

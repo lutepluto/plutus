@@ -37,7 +37,7 @@ export function ImportPage() {
   });
 
   async function handleFiles(fileList: FileList | File[]) {
-    const pdfs = Array.from(fileList).filter((f) => f.name.toLowerCase().endsWith('.pdf'));
+    const pdfs = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.pdf'));
     if (pdfs.length === 0) {
       setUploadError('Please drop or select one or more PDF statement files.');
       return;
@@ -59,7 +59,7 @@ export function ImportPage() {
     setUploadProgress(null);
 
     if (newPreviews.length > 0) {
-      setPreviews((existing) => [...newPreviews, ...existing]);
+      setPreviews(existing => [...newPreviews, ...existing]);
       setActiveToken(newPreviews[0].token);
       setRowFilter(newPreviews[0].counts.invalid_rows > 0 ? 'invalid' : 'all');
     }
@@ -87,9 +87,9 @@ export function ImportPage() {
     setUploadError(null);
     try {
       const res = await commitImport(preview.token, allowErrors);
-      setLastCommits((prev) => [res, ...prev]);
-      setPreviews((prev) => {
-        const next = prev.filter((p) => p.token !== preview.token);
+      setLastCommits(prev => [res, ...prev]);
+      setPreviews(prev => {
+        const next = prev.filter(p => p.token !== preview.token);
         if (activeToken === preview.token) {
           setActiveToken(next[0]?.token ?? null);
         }
@@ -104,7 +104,7 @@ export function ImportPage() {
   }
 
   async function handleCommitAllReady() {
-    const ready = previews.filter((p) => p.counts.errors === 0);
+    const ready = previews.filter(p => p.counts.errors === 0);
     for (const p of ready) {
       await handleCommitSingle(p, false);
     }
@@ -115,17 +115,17 @@ export function ImportPage() {
     onSuccess: async () => {
       await invalidateAll();
     },
-    onError: (err) => {
+    onError: err => {
       setUploadError(err instanceof Error ? err.message : String(err));
     },
   });
 
-  const activePreview = previews.find((p) => p.token === activeToken) ?? previews[0] ?? null;
+  const activePreview = previews.find(p => p.token === activeToken) ?? previews[0] ?? null;
   const filteredPreviewRows = activePreview
-    ? activePreview.rows.filter((r) => (rowFilter === 'all' ? true : r.status === rowFilter))
+    ? activePreview.rows.filter(r => (rowFilter === 'all' ? true : r.status === rowFilter))
     : [];
 
-  const readyPreviewsCount = previews.filter((p) => p.counts.errors === 0).length;
+  const readyPreviewsCount = previews.filter(p => p.counts.errors === 0).length;
 
   return (
     <div className="space-y-8">
@@ -155,7 +155,7 @@ export function ImportPage() {
 
       {/* Drag and drop zone */}
       <div
-        onDragOver={(e) => {
+        onDragOver={e => {
           e.preventDefault();
           setDragActive(true);
         }}
@@ -174,7 +174,7 @@ export function ImportPage() {
           accept=".pdf,application/pdf"
           multiple
           className="hidden"
-          onChange={(e) => {
+          onChange={e => {
             if (e.target.files && e.target.files.length > 0) {
               void handleFiles(e.target.files);
               e.target.value = '';
@@ -254,7 +254,7 @@ export function ImportPage() {
         <section className="rounded-2xl border border-slate-200 bg-white shadow-xs dark:shadow-none dark:border-slate-800 dark:bg-slate-900/60 overflow-hidden">
           {previews.length > 1 && (
             <div className="flex items-center gap-1 border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60 px-4 pt-3 overflow-x-auto">
-              {previews.map((p) => {
+              {previews.map(p => {
                 const isSelected = p.token === activePreview.token;
                 return (
                   <button
@@ -320,8 +320,8 @@ export function ImportPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setPreviews((prev) => {
-                      const next = prev.filter((p) => p.token !== activePreview.token);
+                    setPreviews(prev => {
+                      const next = prev.filter(p => p.token !== activePreview.token);
                       setActiveToken(next[0]?.token ?? null);
                       return next;
                     });
@@ -444,7 +444,7 @@ export function ImportPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/70">
-                      {activePreview.holdings.map((h) => (
+                      {activePreview.holdings.map(h => (
                         <tr key={`${h.market}-${h.code}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                           <td className="px-3 py-2 font-medium text-slate-500 dark:text-slate-400">{h.market}</td>
                           <td className="px-3 py-2 font-mono text-slate-800 dark:text-slate-200">{h.code}</td>
@@ -523,7 +523,7 @@ export function ImportPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60">
-                    {filteredPreviewRows.slice(0, 500).map((r) => {
+                    {filteredPreviewRows.slice(0, 500).map(r => {
                       const totalFee = Number(r.fee) + Number(r.stamp_tax) + Number(r.transfer_fee);
                       const isInvalid = r.status === 'invalid';
                       return (
@@ -648,7 +648,7 @@ export function ImportPage() {
                   </td>
                 </tr>
               ) : (
-                batches.map((b) => (
+                batches.map(b => (
                   <tr key={b.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">#{b.id}</td>
                     <td className="px-4 py-2.5 font-medium text-slate-800 dark:text-slate-200">{b.source_file}</td>

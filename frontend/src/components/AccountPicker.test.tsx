@@ -87,7 +87,7 @@ describe('AccountPicker', () => {
     await user.type(input, '  Work  ');
     await user.click(screen.getByText('Save'));
     await waitFor(() => expect(patch).toHaveBeenCalled());
-    const call = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'PATCH')!;
+    const call = fetchMock.mock.calls.find(c => (c[1] as RequestInit | undefined)?.method === 'PATCH')!;
     expect(call[0]).toBe('/api/accounts/2');
     expect(JSON.parse((call[1] as RequestInit).body as string)).toEqual({ label: 'Work' });
     await waitFor(() => expect(screen.queryByPlaceholderText(/Custom label/)).not.toBeInTheDocument());
@@ -113,7 +113,7 @@ describe('AccountPicker', () => {
     await user.clear(input2);
     await user.type(input2, '{Enter}');
     await waitFor(() => expect(patch).toHaveBeenCalled());
-    const call = fetchMock.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'PATCH')!;
+    const call = fetchMock.mock.calls.find(c => (c[1] as RequestInit | undefined)?.method === 'PATCH')!;
     expect(JSON.parse((call[1] as RequestInit).body as string)).toEqual({ label: null });
   });
 

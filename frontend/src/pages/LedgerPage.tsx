@@ -64,7 +64,7 @@ export function LedgerPage() {
   function toggleSort(column: 'date' | 'amount' | 'balance' | 'code' | 'kind') {
     setOffset(0);
     if (sortBy === column) {
-      setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+      setSortDir(d => (d === 'desc' ? 'asc' : 'desc'));
     } else {
       setSortBy(column);
       setSortDir('desc');
@@ -96,7 +96,7 @@ export function LedgerPage() {
               <ArrowDownUp className="h-3 w-3" />
             </button>
           ),
-          cell: (info) => (
+          cell: info => (
             <span className="whitespace-nowrap tabular-nums text-slate-800 dark:text-slate-200">
               {info.getValue()}{' '}
               <span className="text-[11px] text-slate-400 dark:text-slate-500">#{info.row.original.seq}</span>
@@ -108,7 +108,7 @@ export function LedgerPage() {
               colHelper.display({
                 id: 'account',
                 header: 'Account',
-                cell: (info) => (
+                cell: info => (
                   <span className="whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
                     {formatAccountShort(info.row.original)}
                   </span>
@@ -127,7 +127,7 @@ export function LedgerPage() {
               <ArrowDownUp className="h-3 w-3" />
             </button>
           ),
-          cell: (info) => (
+          cell: info => (
             <span
               className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${kindBadgeClass(
                 info.getValue()
@@ -148,7 +148,7 @@ export function LedgerPage() {
               <ArrowDownUp className="h-3 w-3" />
             </button>
           ),
-          cell: (info) => {
+          cell: info => {
             const item = info.row.original;
             if (!item.code) return <span className="text-slate-400 dark:text-slate-600">—</span>;
             return (
@@ -166,7 +166,7 @@ export function LedgerPage() {
         }),
         colHelper.accessor('qty', {
           header: () => <div className="text-right">Qty</div>,
-          cell: (info) => (
+          cell: info => (
             <div className="text-right tabular-nums text-slate-800 dark:text-slate-200">
               {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue())}
             </div>
@@ -174,7 +174,7 @@ export function LedgerPage() {
         }),
         colHelper.accessor('price', {
           header: () => <div className="text-right">Price</div>,
-          cell: (info) => (
+          cell: info => (
             <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">
               {Number(info.getValue()) === 0 ? '—' : formatNumber(info.getValue(), 4)}
             </div>
@@ -193,7 +193,7 @@ export function LedgerPage() {
               </button>
             </div>
           ),
-          cell: (info) => (
+          cell: info => (
             <div className={`text-right tabular-nums font-medium whitespace-nowrap ${pnlColorClass(info.getValue())}`}>
               {formatSignedMoney(info.getValue())}
             </div>
@@ -201,7 +201,7 @@ export function LedgerPage() {
         }),
         colHelper.accessor('total_fee', {
           header: () => <div className="text-right">Fees</div>,
-          cell: (info) => {
+          cell: info => {
             const item = info.row.original;
             const tf = Number(info.getValue());
             if (tf === 0) return <div className="text-right text-slate-400 dark:text-slate-600">—</div>;
@@ -228,7 +228,7 @@ export function LedgerPage() {
               </button>
             </div>
           ),
-          cell: (info) => (
+          cell: info => (
             <div className="text-right tabular-nums text-slate-800 dark:text-slate-200 whitespace-nowrap">
               ¥{formatMoney(info.getValue())}
             </div>
@@ -297,7 +297,7 @@ export function LedgerPage() {
           <input
             type="date"
             value={fromDate}
-            onChange={(e) => {
+            onChange={e => {
               setFromDate(e.target.value);
               setOffset(0);
             }}
@@ -310,7 +310,7 @@ export function LedgerPage() {
           <input
             type="date"
             value={toDate}
-            onChange={(e) => {
+            onChange={e => {
               setToDate(e.target.value);
               setOffset(0);
             }}
@@ -322,13 +322,13 @@ export function LedgerPage() {
           <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Category</label>
           <select
             value={kind}
-            onChange={(e) => {
+            onChange={e => {
               setKind(e.target.value);
               setOffset(0);
             }}
             className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 focus:border-sky-500 focus:outline-none"
           >
-            {KIND_OPTIONS.map((opt) => (
+            {KIND_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -344,7 +344,7 @@ export function LedgerPage() {
             type="text"
             value={code}
             placeholder="e.g. 002851 or 麦格米特"
-            onChange={(e) => {
+            onChange={e => {
               setCode(e.target.value);
               setOffset(0);
             }}
@@ -362,7 +362,7 @@ export function LedgerPage() {
               type="text"
               value={q}
               placeholder="Search raw category, name…"
-              onChange={(e) => {
+              onChange={e => {
                 setQ(e.target.value);
                 setOffset(0);
               }}
@@ -376,7 +376,7 @@ export function LedgerPage() {
             <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Rows / Page</label>
             <select
               value={limit}
-              onChange={(e) => {
+              onChange={e => {
                 setLimit(Number(e.target.value));
                 setOffset(0);
               }}
@@ -428,9 +428,9 @@ export function LedgerPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs sm:text-sm text-left">
             <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200 dark:bg-slate-950/90 dark:text-slate-400 dark:border-slate-800">
-              {table.getHeaderGroups().map((hg) => (
+              {table.getHeaderGroups().map(hg => (
                 <tr key={hg.id}>
-                  {hg.headers.map((header) => (
+                  {hg.headers.map(header => (
                     <th key={header.id} className="px-3.5 py-2.5 font-medium">
                       {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                     </th>
@@ -452,9 +452,9 @@ export function LedgerPage() {
                   </td>
                 </tr>
               ) : (
-                table.getRowModel().rows.map((row) => (
+                table.getRowModel().rows.map(row => (
                   <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-                    {row.getAllCells().map((cell) => (
+                    {row.getAllCells().map(cell => (
                       <td key={cell.id} className="px-3.5 py-2">
                         <table.FlexRender cell={cell} />
                       </td>

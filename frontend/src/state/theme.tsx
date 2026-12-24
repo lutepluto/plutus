@@ -45,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
+    setThemeState(prev => {
       const next: Theme = prev === 'dark' ? 'light' : 'dark';
       localStorage.setItem(STORAGE_THEME_KEY, next);
       return next;

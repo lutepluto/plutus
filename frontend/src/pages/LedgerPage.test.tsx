@@ -65,7 +65,7 @@ const richItems = [
 ];
 
 function lastLedgerUrl(fetchMock: ReturnType<typeof mockApi>): URL {
-  const urls = fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.startsWith('/api/ledger'));
+  const urls = fetchMock.mock.calls.map(c => String(c[0])).filter(u => u.startsWith('/api/ledger'));
   return new URL(urls[urls.length - 1], 'http://x');
 }
 
@@ -92,7 +92,7 @@ describe('LedgerPage', () => {
     });
     const realImpl = fetchMock.getMockImplementation()!;
     let release: () => void = () => {};
-    const gate = new Promise<void>((resolve) => {
+    const gate = new Promise<void>(resolve => {
       release = resolve;
     });
     fetchMock.mockImplementation(async (input, init) => {
